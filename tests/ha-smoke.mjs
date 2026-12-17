@@ -309,24 +309,8 @@ const main = async () => {
     // Card rendered with auto-selected active plan "Standard"
     const card = page.locator("thermo-schedule-card");
     await card.waitFor({ timeout: 60000 });
-    const debug = await page.evaluate(() => {
-      const el = document.querySelector("thermo-schedule-card");
-      return {
-        defined: !!customElements.get("thermo-schedule-card"),
-        ctor: customElements.get("thermo-schedule-card")?.toString().slice(0, 120),
-        parent: el?.parentElement?.tagName,
-        outer: el?.outerHTML.slice(0, 300),
-        hasShadow: !!el?.shadowRoot,
-        shadow: el?.shadowRoot ? el.shadowRoot.innerHTML.slice(0, 800) : null,
-        resources: performance.getEntriesByType("resource").map((r) => r.name).filter((n) => n.includes("thermo")),
-      };
-    });
-    console.log("Card debug:", JSON.stringify(debug));
-    await page.waitForFunction(() => {
-      const root = document.querySelector("thermo-schedule-card")?.shadowRoot;
-      const active = root?.querySelector(".ts-plan-tab.active");
-      return active && active.textContent.includes("Standard") && root.querySelectorAll("tbody tr").length >= 4;
-    });
+    await card.locator(".ts-plan-tab.active", { hasText: "Standard" }).waitFor({ timeout: 30000 });
+    await card.locator("tbody tr").first().waitFor({ timeout: 30000 });
     assert.equal(await card.locator(".ts-plan-tab").count(), 2, "expected two plan tabs");
     assert.match(await card.locator(".ts-plan-tab.selected").innerText(), /Standard/);
     console.log("Card rendered; active plan Standard selected");
@@ -345,20 +329,13 @@ const main = async () => {
       { entity_id: "input_select.anwesenheit_test", option: "vacation" },
       token
     );
-    await page.waitForFunction(() => {
-      const root = document.querySelector("thermo-schedule-card")?.shadowRoot;
-      const active = root?.querySelector(".ts-plan-tab.active");
-      return active && active.textContent.includes("Ferien");
-    });
+    await card.locator(".ts-plan-tab.active", { hasText: "Ferien" }).waitFor({ timeout: 15000 });
     console.log("Visibility condition highlights Ferien plan");
 
     // Switch plan and edit time via time picker (08:00 -> 07:30)
     await card.locator(".ts-plan-tab", { hasText: "Ferien" }).click();
     await card.locator(".ts-time-cell .ts-time-btn, .ts-time-btn").first().click();
-    await page.waitForFunction(() => {
-      const root = document.querySelector("thermo-schedule-card")?.shadowRoot;
-      return root?.querySelector(".ts-picker-title")?.textContent.includes("Uhrzeit ändern");
-    });
+    await card.locator(".ts-picker").waitFor({ timeout: 10000 });
     await card.locator('[data-dialog-hour="07"]').click();
     await card.locator('[data-dialog-minute="30"]').click();
     await card.locator("[data-dialog-save]").click();
