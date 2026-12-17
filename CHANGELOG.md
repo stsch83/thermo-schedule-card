@@ -1,3 +1,9 @@
+## [1.1.10](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.9...v1.1.10) (2026-12-17)
+
+### Chores
+
+* ignore incompatible conventionalcommits preset major ([0882753](https://github.com/stsch83/thermo-schedule-card/commit/08827532a03207345bd3e7e42323abeb8e0621a5))
+
 ## [1.1.9](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.8...v1.1.9) (2026-12-17)
 
 ### Chores
