@@ -1,3 +1,9 @@
+## [1.1.5](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.4...v1.1.5) (2026-12-17)
+
+### Chores
+
+* publish prereleases as tags only ([6106001](https://github.com/stsch83/thermo-schedule-card/commit/610600103efb94165e83c2d210f4a56d5befb7a3))
+
 ## [1.1.4](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.3...v1.1.4) (2026-12-17)
 
 ### Chores
