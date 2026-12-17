@@ -119,6 +119,21 @@ function connectWS(token) {
   });
 }
 
+async function wsCallReady(ws, type, payload = {}, timeoutMs = 60000) {
+  const start = Date.now();
+  let lastErr;
+  while (Date.now() - start < timeoutMs) {
+    try {
+      return await ws.call(type, payload);
+    } catch (err) {
+      lastErr = err;
+      if (!String(err.message).includes("unknown_command")) throw err;
+      await sleep(1000);
+    }
+  }
+  throw lastErr;
+}
+
 async function waitForEntity(token, entityId, timeoutMs = 60000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
@@ -168,19 +183,19 @@ const main = async () => {
   const weekend = [{ from: "17:00:00", to: "22:00:00" }];
   const holiday = [{ from: "08:00:00", to: "22:00:00" }];
 
-  await ws.call("schedule/create", {
+  await wsCallReady(ws, "schedule/create", {
     name: "Heizplan Test",
     ...Object.fromEntries(week.map((d) => [d, workday])),
     saturday: weekend,
     sunday: weekend,
   });
-  await ws.call("schedule/create", {
+  await wsCallReady(ws, "schedule/create", {
     name: "Heizplan Test Ferien",
     ...Object.fromEntries(week.map((d) => [d, holiday])),
     saturday: holiday,
     sunday: holiday,
   });
-  await ws.call("input_number/create", {
+  await wsCallReady(ws, "input_number/create", {
     name: "Heizplan Test Komfort",
     min: 10,
     max: 30,
@@ -189,7 +204,7 @@ const main = async () => {
     mode: "box",
     unit_of_measurement: "°C",
   });
-  await ws.call("input_number/create", {
+  await wsCallReady(ws, "input_number/create", {
     name: "Heizplan Test Eco",
     min: 10,
     max: 30,
@@ -198,7 +213,7 @@ const main = async () => {
     mode: "box",
     unit_of_measurement: "°C",
   });
-  await ws.call("input_select/create", {
+  await wsCallReady(ws, "input_select/create", {
     name: "Anwesenheit Test",
     options: ["home", "vacation"],
     initial: "home",
@@ -213,18 +228,18 @@ const main = async () => {
   ]);
   console.log("Helpers created");
 
-  await ws.call("lovelace/resources/create", {
+  await wsCallReady(ws, "lovelace/resources/create", {
     res_type: "module",
     url: "/local/thermo-schedule-card.js?v=smoke",
   });
-  await ws.call("lovelace/dashboards/create", {
+  await wsCallReady(ws, "lovelace/dashboards/create", {
     url_path: "thermo-test",
     title: "Thermo Test",
     icon: "mdi:calendar-clock",
     show_in_sidebar: true,
     require_admin: false,
   });
-  await ws.call("lovelace/config/save", {
+  await wsCallReady(ws, "lovelace/config/save", {
     url_path: "thermo-test",
     config: {
       title: "Thermo Test",
