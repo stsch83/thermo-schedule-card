@@ -19,7 +19,7 @@ HA-Sichtbarkeitsbedingungen.
 - Tabelle mit Mo–So als Spalten und beliebigen Uhrzeiten als Zeilen
 - Zelle anklicken schaltet durch: **Komfort → Eco → +**
 - Uhrzeit-Picker (Stunden/Minutenraster) beim Klick auf die Uhrzeit oder
-  auf „+ Zeile“
+  auf „+ Neue Zeit“
 - Komfort- und Ecotemperatur aus zwei `input_number`-Helfern, direkt in der
   Karte per Stepper änderbar
 - Mehrere `schedule`-Helfer als benannte Pläne in einer Karte
@@ -27,7 +27,7 @@ HA-Sichtbarkeitsbedingungen.
   Sichtbarkeit („Aktiv“-Badge, automatische Auswahl beim Öffnen)
 - Automatisches Speichern über die WebSocket-API (`schedule/update`)
 - Card-mod-fähig, Sections-View-tauglich, volle Breite
-- Optionen zum Ausblenden von Titel und „+ Zeile“-Button
+- Optionen zum Ausblenden von Titel und „+ Neue Zeit“-Button
 - Automatische Sprachanpassung an `hass.language`: Deutsch, Englisch,
   Französisch, Italienisch, Spanisch (Fallback Englisch)
 
@@ -97,7 +97,8 @@ Im visuellen Editor sind die Optionen in aufklappbare Gruppen gegliedert:
 |---|---|---|
 | `type` | – | `custom:thermo-schedule-card` |
 | `title` | `Heizzeiten` | Kartentitel |
-| `cell_label` | `mode_temp` | Inhalt der Zellen: `mode_temp` = Komfort/Eco + Temperatur, `temp` = nur Temperatur, `mode` = nur Komfort/Eco |
+| `cell_label` | `mode_temp` | Inhalt der Zellen: `mode_temp` = Komfort/Eco + Temperatur (z. B. „Komfort 21 °C“), `temp` = nur Temperatur (z. B. „21 °C“), `mode` = nur Komfort/Eco |
+| `time_alignment` | `center` | Position der Uhrzeit in der Zeitspalte im Read-only-Modus: `left`, `center` oder `right` |
 | `show_title` | `true` | `false` blendet den Titel aus (oder `title: ""`) |
 | `show_status` | `true` | `false` blendet die gesamte Statuszeile aus |
 | `show_now` | `true` | `false` blendet „Jetzt: …“ in der Statuszeile aus |
@@ -155,7 +156,7 @@ leerer gestrichelter Rahmen.
 Oben rechts befindet sich ein **Zahnrad** (`.ts-setup-gear`). Ein Klick
 schaltet den Setup-Modus um; der Zustand wird lokal im Browser (`localStorage`)
 gespeichert und übersteht Reload sowie HA-Neustart. Im Setup-Modus ist die
-Karte voll editierbar und der Button „+ Zeile“ immer sichtbar. Die Karte trägt
+Karte voll editierbar und der Button „+ Neue Zeit“ immer sichtbar. Die Karte trägt
 dann die Klasse `.ts-setup`, sonst `.ts-readonly`.
 
 ## Bedienung
@@ -164,7 +165,7 @@ dann die Klasse `.ts-setup`, sonst `.ts-readonly`.
   Änderung, vorheriger Modus gilt weiter).
 - **Uhrzeit im Zeilenkopf anklicken**: Uhrzeit-Picker öffnen und alle
   Einträge dieser Zeile auf die neue Uhrzeit verschieben.
-- **„+ Zeile“**: neue Zeitzeile über den Picker anlegen.
+- **„+ Neue Zeit“**: neue Zeitzeile über den Picker anlegen.
 - **✕ in der Zeile**: alle Einträge dieser Uhrzeit entfernen.
 - **Plan-Tabs**: zwischen Plänen wechseln.
 - **Temperatur-Chips**: `−`/`+` oder direkte Eingabe.

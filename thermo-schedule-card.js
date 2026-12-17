@@ -36,7 +36,7 @@ const TS_MESSAGES = {
     loadFailed: "Laden fehlgeschlagen: {err}",
     scheduleNotFound: "Zeitplan-Helfer „{entity}“ nicht gefunden. Nur gespeicherte schedule-Helfer werden unterstützt.",
     scheduleRemoved: "Zeitplan-Helfer „{entity}“ wurde entfernt.",
-    emptySchedule: "Noch keine Heizzeiten – mit „+ Zeile“ beginnen.",
+    emptySchedule: "Noch keine Heizzeiten – mit „+ Neue Zeit“ beginnen.",
     noPlan: "Kein Plan konfiguriert.",
     comfort: "Komfort",
     eco: "Eco",
@@ -51,7 +51,7 @@ const TS_MESSAGES = {
     deleteRowAria: "Zeile {time} löschen",
     cellTitle: "{day} {time} – klicken: {next}",
     cellAria: "{day} {time}: {label}, klicken für {next}",
-    addRow: "+ Zeile",
+    addRow: "+ Neue Zeit",
     setupEnable: "Setup-Modus aktivieren",
     setupDisable: "Setup-Modus beenden",
     tempHelperTitle: "{label}temperatur (Helfer)",
@@ -69,6 +69,10 @@ const TS_MESSAGES = {
     dayHasEntry: "{day} hat um {time} bereits einen Eintrag.",
     editorTitle: "Titel",
     editorCellLabel: "Zellbeschriftung",
+    editorTimeAlignment: "Ausrichtung Uhrzeit",
+    timeAlignLeft: "Linksbündig",
+    timeAlignCenter: "Mittig",
+    timeAlignRight: "Rechtsbündig",
     cellLabelModeTemp: "Komfort/Eco + Temperatur",
     cellLabelTemp: "Nur Temperatur",
     cellLabelMode: "Nur Komfort/Eco",
@@ -109,7 +113,7 @@ const TS_MESSAGES = {
     loadFailed: "Loading failed: {err}",
     scheduleNotFound: "Schedule helper “{entity}” not found. Only stored schedule helpers are supported.",
     scheduleRemoved: "Schedule helper “{entity}” was removed.",
-    emptySchedule: "No heating times yet – start with “+ Row”.",
+    emptySchedule: "No heating times yet – start with “+ New time”.",
     noPlan: "No plan configured.",
     comfort: "Comfort",
     eco: "Eco",
@@ -124,7 +128,7 @@ const TS_MESSAGES = {
     deleteRowAria: "Delete row {time}",
     cellTitle: "{day} {time} – click: {next}",
     cellAria: "{day} {time}: {label}, click for {next}",
-    addRow: "+ Row",
+    addRow: "+ New time",
     setupEnable: "Enable setup mode",
     setupDisable: "Exit setup mode",
     tempHelperTitle: "{label} temperature (helper)",
@@ -142,6 +146,10 @@ const TS_MESSAGES = {
     dayHasEntry: "{day} already has an entry at {time}.",
     editorTitle: "Title",
     editorCellLabel: "Cell label",
+    editorTimeAlignment: "Time alignment",
+    timeAlignLeft: "Left",
+    timeAlignCenter: "Center",
+    timeAlignRight: "Right",
     cellLabelModeTemp: "Comfort/Eco + temperature",
     cellLabelTemp: "Temperature only",
     cellLabelMode: "Comfort/Eco only",
@@ -182,7 +190,7 @@ const TS_MESSAGES = {
     loadFailed: "Échec du chargement : {err}",
     scheduleNotFound: "Assistant de planning « {entity} » introuvable. Seuls les assistants schedule enregistrés sont pris en charge.",
     scheduleRemoved: "L’assistant de planning « {entity} » a été supprimé.",
-    emptySchedule: "Aucun horaire de chauffage – commencez par « + Ligne ».",
+    emptySchedule: "Aucun horaire de chauffage – commencez par « + Nouvelle heure ».",
     noPlan: "Aucun plan configuré.",
     comfort: "Confort",
     eco: "Éco",
@@ -197,7 +205,7 @@ const TS_MESSAGES = {
     deleteRowAria: "Supprimer la ligne {time}",
     cellTitle: "{day} {time} – cliquer : {next}",
     cellAria: "{day} {time} : {label}, cliquer pour {next}",
-    addRow: "+ Ligne",
+    addRow: "+ Nouvelle heure",
     setupEnable: "Activer le mode configuration",
     setupDisable: "Quitter le mode configuration",
     tempHelperTitle: "Température {label} (helper)",
@@ -215,6 +223,10 @@ const TS_MESSAGES = {
     dayHasEntry: "{day} a déjà une entrée à {time}.",
     editorTitle: "Titre",
     editorCellLabel: "Libellé des cellules",
+    editorTimeAlignment: "Alignement de l’heure",
+    timeAlignLeft: "Aligné à gauche",
+    timeAlignCenter: "Centré",
+    timeAlignRight: "Aligné à droite",
     cellLabelModeTemp: "Confort/Eco + température",
     cellLabelTemp: "Température seule",
     cellLabelMode: "Confort/Eco seul",
@@ -255,7 +267,7 @@ const TS_MESSAGES = {
     loadFailed: "Caricamento non riuscito: {err}",
     scheduleNotFound: "Helper di pianificazione «{entity}» non trovato. Sono supportati solo gli helper schedule salvati.",
     scheduleRemoved: "L’helper di pianificazione «{entity}» è stato rimosso.",
-    emptySchedule: "Nessun orario di riscaldamento – inizia con «+ Riga».",
+    emptySchedule: "Nessun orario di riscaldamento – inizia con «+ Nuovo orario».",
     noPlan: "Nessun piano configurato.",
     comfort: "Comfort",
     eco: "Eco",
@@ -270,7 +282,7 @@ const TS_MESSAGES = {
     deleteRowAria: "Elimina riga {time}",
     cellTitle: "{day} {time} – clicca: {next}",
     cellAria: "{day} {time}: {label}, clicca per {next}",
-    addRow: "+ Riga",
+    addRow: "+ Nuovo orario",
     setupEnable: "Attiva modalità setup",
     setupDisable: "Esci dalla modalità setup",
     tempHelperTitle: "Temperatura {label} (helper)",
@@ -288,6 +300,10 @@ const TS_MESSAGES = {
     dayHasEntry: "{day} ha già una voce alle {time}.",
     editorTitle: "Titolo",
     editorCellLabel: "Etichetta celle",
+    editorTimeAlignment: "Allineamento orario",
+    timeAlignLeft: "Allineato a sinistra",
+    timeAlignCenter: "Centrato",
+    timeAlignRight: "Allineato a destra",
     cellLabelModeTemp: "Comfort/Eco + temperatura",
     cellLabelTemp: "Solo temperatura",
     cellLabelMode: "Solo Comfort/Eco",
@@ -328,7 +344,7 @@ const TS_MESSAGES = {
     loadFailed: "Error al cargar: {err}",
     scheduleNotFound: "No se encontró el helper de horario «{entity}». Solo se admiten helpers schedule almacenados.",
     scheduleRemoved: "El helper de horario «{entity}» se eliminó.",
-    emptySchedule: "Aún no hay horarios de calefacción: empieza con «+ Fila».",
+    emptySchedule: "Aún no hay horarios de calefacción: empieza con «+ Nueva hora».",
     noPlan: "No hay ningún plan configurado.",
     comfort: "Confort",
     eco: "Eco",
@@ -343,7 +359,7 @@ const TS_MESSAGES = {
     deleteRowAria: "Eliminar fila {time}",
     cellTitle: "{day} {time} – clic: {next}",
     cellAria: "{day} {time}: {label}, clic para {next}",
-    addRow: "+ Fila",
+    addRow: "+ Nueva hora",
     setupEnable: "Activar modo configuración",
     setupDisable: "Salir del modo configuración",
     tempHelperTitle: "Temperatura {label} (helper)",
@@ -361,6 +377,10 @@ const TS_MESSAGES = {
     dayHasEntry: "{day} ya tiene una entrada a las {time}.",
     editorTitle: "Título",
     editorCellLabel: "Etiqueta de celdas",
+    editorTimeAlignment: "Alineación de la hora",
+    timeAlignLeft: "Alineado a la izquierda",
+    timeAlignCenter: "Centrado",
+    timeAlignRight: "Alineado a la derecha",
     cellLabelModeTemp: "Confort/Eco + temperatura",
     cellLabelTemp: "Solo temperatura",
     cellLabelMode: "Solo Confort/Eco",
@@ -570,8 +590,8 @@ const TS_STYLES = `
   }
   .ts-setup-gear {
     position: absolute;
-    top: 8px;
-    right: 10px;
+    top: 14px;
+    right: 18px;
     z-index: 6;
     width: 32px;
     height: 32px;
@@ -597,7 +617,7 @@ const TS_STYLES = `
   .ts-setup-gear svg { width: 20px; height: 20px; }
   .ts-header {
     display: flex; flex-direction: column; align-items: stretch;
-    gap: 3px; padding: 18px 46px 6px 20px;
+    gap: 3px; padding: 18px 60px 6px 20px;
   }
   .ts-header.no-title { padding-top: 12px; padding-bottom: 2px; }
   .ts-title { text-align: left; }
@@ -612,11 +632,15 @@ const TS_STYLES = `
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px 12px; flex-wrap: wrap; padding: 4px 20px 8px;
   }
+  .ts-card.no-header .ts-toolbar { padding-top: 14px; padding-right: 60px; }
+  .ts-card.no-header .ts-table-wrap { padding-top: 14px; }
+  .ts-card.no-header .ts-toolbar + .ts-table-wrap { padding-top: 8px; }
   .ts-toolbar .ts-plans, .ts-toolbar .ts-temps { padding: 0; }
   .ts-toolbar .ts-temps { margin-left: auto; justify-content: flex-end; }
   .temp-chip {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    box-sizing: border-box; height: 32px; padding: 0 12px;
+    border-radius: 999px; font-size: 13px; font-weight: 500; line-height: 1;
     background: var(--secondary-background-color, rgba(127, 127, 127, .12));
     border: 1px solid var(--divider-color);
   }
@@ -632,7 +656,7 @@ const TS_STYLES = `
   .temp-chip.komfort .dot { background: var(--thermo-komfort-color); }
   .temp-chip.eco .dot { background: var(--thermo-eco-color); }
   .temp-input {
-    width: 38px; padding: 2px 2px; text-align: center;
+    width: auto; min-width: 2ch; field-sizing: content; padding: 2px 0; text-align: right;
     font: inherit; font-weight: 700; color: inherit;
     background: transparent; border: none; border-bottom: 1px solid transparent;
     appearance: textfield; -moz-appearance: textfield;
@@ -641,7 +665,7 @@ const TS_STYLES = `
   .temp-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .temp-input:hover { border-bottom-color: color-mix(in srgb, currentColor 45%, transparent); }
   .temp-input:focus { outline: none; border-bottom: 2px solid currentColor; }
-  .temp-unit { opacity: .8; }
+  .temp-unit { opacity: .8; margin-left: -4px; }
   .temp-step-btn {
     display: inline-flex; align-items: center; justify-content: center;
     width: 22px; height: 22px; padding: 0; border-radius: 50%;
@@ -696,15 +720,17 @@ const TS_STYLES = `
     opacity: var(--ts-inactive-cell-opacity);
   }
   table.ts-table {
-    width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 6px;
+    width: 100%; min-width: 980px; table-layout: fixed;
+    border-collapse: separate; border-spacing: 6px;
   }
   .ts-table th {
     font-size: 12px; font-weight: 600; letter-spacing: .04em;
     color: var(--secondary-text-color); text-transform: uppercase; padding: 2px 4px 6px;
   }
-  .ts-table th.time-col { text-align: left; width: 112px; }
+  .ts-table th.time-col { text-align: left; }
+  .ts-table th, .ts-table td { box-sizing: border-box; }
   .ts-table td { padding: 0; }
-  .ts-time-cell { display: flex; align-items: center; gap: 4px; }
+  .ts-time-cell { display: flex; align-items: center; gap: 4px; width: 100%; }
   .time-input {
     font: inherit; font-size: var(--thermo-font-size);
     width: 88px; padding: 7px 8px;
@@ -715,11 +741,15 @@ const TS_STYLES = `
   .time-input:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; }
   .time-btn {
     display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex: 1 1 auto; min-width: 0;
     cursor: pointer; text-align: left; box-sizing: border-box;
   }
   .time-btn:hover { border-color: var(--primary-color); }
   .time-btn svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .65; }
-  .time-label { display: inline-flex; align-items: center; box-sizing: border-box; }
+  .time-label { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; padding: 7px 12px; }
+  .time-label.ts-time-align-left { justify-content: flex-start; }
+  .time-label.ts-time-align-center { justify-content: center; }
+  .time-label.ts-time-align-right { justify-content: flex-end; }
   .cell-add {
     width: 100%; min-width: 78px; padding: 8px 6px; white-space: nowrap;
     border-radius: var(--thermo-cell-radius);
@@ -942,6 +972,9 @@ class ThermoScheduleCard extends HTMLElement {
       if (this._config[key] === undefined) this._config[key] = true;
     }
     if (this._config.cell_label === undefined) this._config.cell_label = "mode_temp";
+    if (!["left", "center", "right"].includes(this._config.time_alignment)) {
+      this._config.time_alignment = "center";
+    }
     if (this._config.status_alignment === undefined || this._config.status_alignment === "hidden") {
       this._config.status_alignment = "left";
     }
@@ -1017,6 +1050,8 @@ class ThermoScheduleCard extends HTMLElement {
     this._subscribe();
     window.addEventListener("resize", this._resizeHandler);
     this._startClock();
+    this._setupFrameObserver();
+    this._schedulePositionHighlights();
   }
 
   disconnectedCallback() {
@@ -1086,6 +1121,7 @@ class ThermoScheduleCard extends HTMLElement {
     if (!frame) return;
     this._frameObserver = new ResizeObserver(() => this._positionHighlights());
     this._frameObserver.observe(frame);
+    frame.querySelectorAll("thead th").forEach((th) => this._frameObserver.observe(th));
   }
 
   _schedulePositionHighlights() {
@@ -1102,12 +1138,23 @@ class ThermoScheduleCard extends HTMLElement {
     const frame = content.querySelector(".ts-table-frame");
     if (!frame) return;
     const frameRect = frame.getBoundingClientRect();
+    const frameStyle = getComputedStyle(frame);
+    const layoutWidth = parseFloat(frameStyle.width) || frame.offsetWidth || frameRect.width;
+    const layoutHeight = parseFloat(frameStyle.height) || frame.offsetHeight || frameRect.height;
+    const scaleX = layoutWidth > 0 ? frameRect.width / layoutWidth : 1;
+    const scaleY = layoutHeight > 0 ? frameRect.height / layoutHeight : 1;
+    const toLocal = (r) => ({
+      left: (r.left - frameRect.left) / scaleX,
+      top: (r.top - frameRect.top) / scaleY,
+      right: (r.right - frameRect.left) / scaleX,
+      bottom: (r.bottom - frameRect.top) / scaleY,
+    });
     const state = this._highlightState || {};
     const offset =
       parseFloat(getComputedStyle(this).getPropertyValue("--ts-highlight-offset")) || 3;
 
     const unionRects = (els) => {
-      const rects = els.filter(Boolean).map((el) => el.getBoundingClientRect());
+      const rects = els.filter(Boolean).map((el) => toLocal(el.getBoundingClientRect()));
       if (!rects.length) return null;
       const left = Math.min(...rects.map((r) => r.left));
       const top = Math.min(...rects.map((r) => r.top));
@@ -1123,8 +1170,8 @@ class ThermoScheduleCard extends HTMLElement {
         el.classList.remove("visible");
         return;
       }
-      el.style.left = rect.left - frameRect.left - offset + "px";
-      el.style.top = rect.top - frameRect.top - offset + "px";
+      el.style.left = rect.left - offset + "px";
+      el.style.top = rect.top - offset + "px";
       el.style.width = Math.max(0, rect.width + offset * 2) + "px";
       el.style.height = Math.max(0, rect.height + offset * 2) + "px";
       el.classList.add("visible");
@@ -1483,14 +1530,16 @@ class ThermoScheduleCard extends HTMLElement {
   }
 
   _cellLabel(mode, full) {
-    const comfort = this._tempMeta(this._config.comfort_entity).value;
-    const eco = this._tempMeta(this._config.eco_entity).value;
-    const temp = mode === "K" ? comfort : eco;
+    const comfortMeta = this._tempMeta(this._config.comfort_entity);
+    const ecoMeta = this._tempMeta(this._config.eco_entity);
+    const temp = mode === "K" ? comfortMeta.value : ecoMeta.value;
+    const unit = (mode === "K" ? comfortMeta.unit : ecoMeta.unit) || "°C";
     const modeLabel = mode === "K" ? this._t("comfort") : this._t("eco");
-    const modeTemp = temp === null ? modeLabel : modeLabel + " " + tsFormatTemp(temp) + "°";
+    const tempText = temp === null ? "" : tsFormatTemp(temp) + " " + unit;
+    const modeTemp = tempText ? modeLabel + " " + tempText : modeLabel;
     if (full) return modeTemp;
     const format = this._config.cell_label || "mode_temp";
-    if (format === "temp") return temp === null ? modeLabel : tsFormatTemp(temp) + "°";
+    if (format === "temp") return tempText || modeLabel;
     if (format === "mode") return modeLabel;
     return modeTemp;
   }
@@ -1916,7 +1965,7 @@ class ThermoScheduleCard extends HTMLElement {
         '<span class="dot"></span>' + tsEscape(label) +
         '<button class="temp-step-btn" data-temp-step="-1" data-temp="' + cls +
         '" aria-label="' + tsEscape(this._t("tempDecrease", { label })) + '">−</button>' +
-        '<input class="temp-input" type="number" inputmode="decimal" step="' + meta.step + '" min="' + meta.min +
+        '<input class="temp-input" type="number" inputmode="decimal" size="' + Math.max(2, String(meta.value).length) + '" step="' + meta.step + '" min="' + meta.min +
         '" max="' + meta.max + '" value="' + String(meta.value) + '" data-temp="' + cls +
         '" aria-label="' + tsEscape(this._t("tempInputAria", { label })) + '">' +
         '<span class="temp-unit">' + tsEscape(meta.unit) + "</span>" +
@@ -1945,6 +1994,9 @@ class ThermoScheduleCard extends HTMLElement {
       let body = "";
       rows.forEach((time) => {
         body += "<tr>";
+        const timeAlignment = ["left", "center", "right"].includes(this._config.time_alignment)
+          ? this._config.time_alignment
+          : "center";
         const timeCell = setup
           ? '<button class="time-input time-btn" type="button" data-action="row-time" data-time="' + tsEscape(time) +
             '" title="' + tsEscape(this._t("changeTime")) + '" aria-label="' + tsEscape(this._t("changeTimeAria", { time })) + '">' +
@@ -1953,7 +2005,7 @@ class ThermoScheduleCard extends HTMLElement {
             "</button>" +
             '<button class="row-delete" data-action="delete" data-time="' + tsEscape(time) +
             '" title="' + tsEscape(this._t("deleteRowTitle", { time })) + '" aria-label="' + tsEscape(this._t("deleteRowAria", { time })) + '">✕</button>'
-          : '<span class="time-input time-label">' + tsEscape(time) + "</span>";
+          : '<span class="time-input time-label ts-time-align-' + timeAlignment + '">' + tsEscape(time) + "</span>";
         body +=
           '<td class="ts-time-td" data-time="' + tsEscape(time) + '"><div class="ts-time-cell">' +
           timeCell + "</div></td>";
@@ -2035,6 +2087,7 @@ class ThermoScheduleCard extends HTMLElement {
         ? ""
         : '<div class="ts-header' + (hideTitle ? " no-title" : "") + '">' +
           titleHtml + statusHtml + "</div>";
+    if (cardEl) cardEl.classList.toggle("no-header", !headerHtml);
 
     const tempsHtml = tempChips ? '<div class="ts-temps">' + tempChips + "</div>" : "";
     const toolbarHtml =
@@ -2164,6 +2217,19 @@ class ThermoScheduleCardEditor extends HTMLElement {
                   { value: "mode_temp", label: t("cellLabelModeTemp") },
                   { value: "temp", label: t("cellLabelTemp") },
                   { value: "mode", label: t("cellLabelMode") },
+                ],
+              },
+            },
+          },
+          {
+            name: "time_alignment",
+            label: t("editorTimeAlignment"),
+            selector: {
+              select: {
+                options: [
+                  { value: "left", label: t("timeAlignLeft") },
+                  { value: "center", label: t("timeAlignCenter") },
+                  { value: "right", label: t("timeAlignRight") },
                 ],
               },
             },
