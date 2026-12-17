@@ -26,13 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Run semantic-release (release branch, prerelease)
+      - name: Use prerelease configuration on release branch
         if: github.ref_name == 'release'
-        run: npx semantic-release --extends ./.releaserc.release.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Run semantic-release (main branch, stable)
-        if: github.ref_name == 'main'
+        run: cp .releaserc.release.json .releaserc.json
+      - name: Run semantic-release
         run: npx semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
