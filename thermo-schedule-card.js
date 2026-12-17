@@ -1194,9 +1194,9 @@ class ThermoScheduleCard extends HTMLElement {
     place(".ts-now-row", state.highlightTime ? unionRects(rowCells) : null);
 
     const nowCell =
-      state.highlightCell && state.todayKey && state.activeTime
+      state.highlightCell && state.activeDayKey && state.activeTime
         ? frame.querySelector(
-            'tbody td[data-day="' + state.todayKey + '"][data-time="' + state.activeTime + '"]'
+            'tbody td[data-day="' + state.activeDayKey + '"][data-time="' + state.activeTime + '"]'
           )
         : null;
     place(
@@ -1207,6 +1207,34 @@ class ThermoScheduleCard extends HTMLElement {
 
   _currentPlan() {
     return this._plans[this._selectedPlanIndex] || null;
+  }
+
+  _activeScheduleCell(plan, nowInfo) {
+    const dayOrder = TS_DAYS.map(([key]) => key);
+    const nowKey = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][nowInfo.getDay()];
+    const nowDayIndex = dayOrder.indexOf(nowKey);
+    const nowMinutes = nowInfo.getHours() * 60 + nowInfo.getMinutes();
+    const events = [];
+    dayOrder.forEach((dayKey, dayIndex) => {
+      for (const entry of plan?.entries?.[dayKey] || []) {
+        events.push({
+          dayKey,
+          dayIndex,
+          time: entry.time,
+          minutes: tsMinutes(entry.time),
+        });
+      }
+    });
+    if (!events.length) return { dayKey: null, time: null };
+    events.sort((a, b) => a.dayIndex - b.dayIndex || a.minutes - b.minutes);
+    let active = null;
+    for (const ev of events) {
+      if (ev.dayIndex < nowDayIndex || (ev.dayIndex === nowDayIndex && ev.minutes <= nowMinutes)) {
+        active = ev;
+      }
+    }
+    if (!active) active = events[events.length - 1];
+    return { dayKey: active.dayKey, time: active.time };
   }
 
   _setupKey() {
@@ -1918,17 +1946,15 @@ class ThermoScheduleCard extends HTMLElement {
     const rows = plan && !plan.error ? this._rowTimes(plan) : [];
     const nowInfo = new Date();
     const todayKey = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][nowInfo.getDay()];
-    const nowMinutes = nowInfo.getHours() * 60 + nowInfo.getMinutes();
     const isActiveScheduler = this._activePlanIndex === this._selectedPlanIndex;
     const highlightDay = isActiveScheduler && this._config.highlight_current_day !== false;
     const highlightTime = isActiveScheduler && this._config.highlight_current_time !== false;
     const highlightCell = isActiveScheduler && this._config.highlight_current_cell !== false;
     const highlightInactive = isActiveScheduler && this._config.highlight_inactive_cells !== false;
-    let activeTime = null;
-    for (const t of rows) {
-      if (tsMinutes(t) <= nowMinutes) activeTime = t;
-    }
-    this._highlightState = { todayKey, activeTime, highlightDay, highlightTime, highlightCell };
+    const activeCell = this._activeScheduleCell(plan, nowInfo);
+    const activeDayKey = activeCell.dayKey;
+    const activeTime = activeCell.time;
+    this._highlightState = { todayKey, activeDayKey, activeTime, highlightDay, highlightTime, highlightCell };
 
     let plansHtml = "";
     if (this._plans.length > 1) {
@@ -2012,7 +2038,7 @@ class ThermoScheduleCard extends HTMLElement {
         for (const [key, , long] of this._days()) {
           const entry = this._entryFor(plan, key, time);
           const isActiveCell =
-            highlightCell && key === todayKey && time === activeTime;
+            highlightCell && key === activeDayKey && time === activeTime;
           const cellClasses = [];
           if (isActiveCell) cellClasses.push("ts-active-cell");
           const inActiveDayCol = highlightInactive && highlightDay && key === todayKey;

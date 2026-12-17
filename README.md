@@ -130,6 +130,11 @@ Rahmen gezeichnet. Die aktive Zelle wird zusätzlich mit der jeweiligen
 Modusfarbe gefüllt (Textfarbe = Kartenhintergrund) und trägt die Klasse
 `.ts-active-cell`.
 
+Der Tagesrahmen richtet sich nach dem Kalendertag. Zeitzeile und aktive Zelle
+folgen dagegen dem letzten tatsächlichen Eintrag der Wochenzeitlinie: Nach
+Mitternacht bleibt zunächst der letzte Eintrag des Vortags aktiv, bis der
+nächste gefüllte Eintrag des neuen Tages folgt.
+
 Die alte Option `hide_title` wird weiter als Rückfall akzeptiert.
 
 ### Sichtbarkeitsbedingungen (`visibility`)
