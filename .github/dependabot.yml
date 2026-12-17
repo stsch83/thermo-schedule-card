@@ -30,6 +30,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@semantic-release/release-notes-generator"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "conventional-changelog-conventionalcommits"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
