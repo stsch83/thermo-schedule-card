@@ -79,7 +79,6 @@
           ]
         }
       }
-    ],
-    "@semantic-release/github"
+    ]
   ]
 }

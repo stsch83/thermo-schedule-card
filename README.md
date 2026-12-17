@@ -46,10 +46,13 @@ HACS-Validierung und ein Home-Assistant-Smoke-Test im offiziellen
 
 ### Automatische Releases
 
-Pushes auf `release` erzeugen automatisch Prereleases (`vX.Y.Z-rc.N`),
-Pushes auf `main` stabile Releases. [semantic-release](https://semantic-release.gitbook.io/)
-aktualisiert dabei `package.json`, `CHANGELOG.md` und die Resource-Version
-in dieser README, erstellt den Git-Tag sowie das GitHub Release.
+Pushes auf `release` erzeugen automatisch Prerelease-Tags (`vX.Y.Z-rc.N`)
+ohne GitHub-Release-Eintrag; so bleiben Pre-Releases aus der öffentlichen
+Release-Übersicht heraus. Pushes auf `main` erzeugen stabile
+GitHub-Releases. [semantic-release](https://semantic-release.gitbook.io/)
+aktualisiert auf `main` dabei `package.json`, `CHANGELOG.md` und die
+Resource-Version in dieser README, erstellt den Git-Tag sowie das
+GitHub Release.
 
 Die Version wird aus den Commit-Nachrichten nach **Conventional Commits**
 abgeleitet (nicht erzwungen, aber empfohlen):
