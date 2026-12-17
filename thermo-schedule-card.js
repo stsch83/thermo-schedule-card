@@ -576,18 +576,6 @@ const TS_STYLES = `
     background: color-mix(in srgb, var(--primary-color) 22%, transparent);
     border-color: var(--primary-color); color: var(--primary-color); font-weight: 700;
   }
-  .ts-dialog-days { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .ts-dialog-days button {
-    min-height: 36px; min-width: 42px; padding: 4px 8px; border-radius: 8px;
-    border: 1px solid var(--divider-color); background: transparent;
-    color: var(--primary-text-color); cursor: pointer; font: inherit; font-size: 13px;
-  }
-  .ts-dialog-days button.selected {
-    border-color: var(--primary-color); color: var(--primary-color);
-    background: color-mix(in srgb, var(--primary-color) 18%, transparent); font-weight: 700;
-  }
-  .ts-dialog-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .ts-dialog-modes .mode-btn.selected { box-shadow: 0 0 0 2px currentColor; }
   .ts-dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
   .ts-dialog-btn {
     min-height: 40px; padding: 8px 16px; border-radius: 999px;
@@ -595,7 +583,6 @@ const TS_STYLES = `
     color: var(--primary-text-color); cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
   }
   .ts-dialog-btn.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
-  .ts-dialog-btn.danger { color: var(--error-color, var(--red-color, #db4437)); border-color: color-mix(in srgb, var(--error-color, var(--red-color, #db4437)) 40%, transparent); }
   .ts-picker-foot {
     margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
     gap: 10px; font-size: 13px; color: var(--secondary-text-color);
@@ -649,24 +636,6 @@ const TS_STYLES = `
     color: var(--text-primary-color, #fff);
   }
   .ts-footer-left, .ts-footer-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ts-undo-btn {
-    border: 1px solid var(--primary-color); background: transparent; color: var(--primary-color);
-    padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px;
-  }
-  .ts-undo-btn:hover { background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
-  .ts-copy-select {
-    font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px;
-    border: 1px solid var(--divider-color);
-    background: var(--card-background-color, transparent); color: var(--primary-text-color);
-    min-height: 40px; width: 100%; box-sizing: border-box;
-  }
-  .ts-copy-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--secondary-text-color); }
-  .ts-copy-warning { font-size: 13px; color: var(--secondary-text-color); margin: 4px 0 8px; }
-  .ts-copy-dialog .ts-picker-cols { display: block; }
-  .ts-legend { display: flex; gap: 14px; padding: 0 20px 14px; font-size: 12px; color: var(--secondary-text-color); flex-wrap: wrap; }
-  .ts-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
-  .ts-legend .dot.k { background: var(--thermo-komfort-color); }
-  .ts-legend .dot.e { background: var(--thermo-eco-color); }
   .ts-footer {
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; padding: 10px 20px 18px; flex-wrap: wrap;
@@ -706,10 +675,9 @@ class ThermoScheduleCard extends HTMLElement {
 
   static getStubConfig() {
     return {
-      title: "Heizzeiten",
-      entity: "schedule.heizzeiten_entwurf",
-      comfort_entity: "input_number.heizzeiten_komfort_temperatur",
-      eco_entity: "input_number.heizzeiten_eco_temperatur",
+      entity: "schedule.heizplan",
+      comfort_entity: "input_number.heizplan_komfort_temperatur",
+      eco_entity: "input_number.heizplan_eco_temperatur",
     };
   }
 
