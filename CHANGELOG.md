@@ -1,3 +1,11 @@
+## [1.1.9](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.8...v1.1.9) (2026-12-17)
+
+### Chores
+
+* **deps-dev:** bump @semantic-release/commit-analyzer ([5ecbad1](https://github.com/stsch83/thermo-schedule-card/commit/5ecbad1013811d03979f69864474c58c63d0c29e))
+* **deps:** bump the github-actions group across 1 directory with 2 updates ([d170e1b](https://github.com/stsch83/thermo-schedule-card/commit/d170e1b632f44710561209bddcf8c5a3334704c6))
+* ignore incompatible semantic-release major updates ([b16f393](https://github.com/stsch83/thermo-schedule-card/commit/b16f3936cbde0b7a093407364d40927e9ace61bb))
+
 ## [1.1.8](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.7...v1.1.8) (2026-12-17)
 
 ### Chores
