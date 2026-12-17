@@ -74,7 +74,7 @@ Push auf `main` ein neues Release erzeugt.
 1. `thermo-schedule-card.js` nach `/config/www/thermo-schedule-card.js`
    kopieren.
 2. Unter **Einstellungen → Dashboards → Ressourcen** hinzufügen:
-   URL `/local/thermo-schedule-card.js?v=1.1.1`, Typ **JavaScript-Modul**.
+   URL `/local/thermo-schedule-card.js?v=1.1.2`, Typ **JavaScript-Modul**.
 3. Dashboard neu laden und die Karte hinzufügen.
 
 In YAML-Mode entsprechend unter `lovelace: resources:` eintragen.

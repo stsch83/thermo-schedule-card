@@ -1,3 +1,16 @@
+## [1.1.2](https://github.com/stsch83/ha-thermo-schedule-card/compare/v1.1.1...v1.1.2) (2026-12-17)
+
+### Bug Fixes
+
+* create prerelease tags without release commits on release branch ([df52da2](https://github.com/stsch83/ha-thermo-schedule-card/commit/df52da268d1c2fe77be72ce40b80502b498af05d))
+* include main branch in prerelease config validation ([d2d28ac](https://github.com/stsch83/ha-thermo-schedule-card/commit/d2d28ac823760b6735bcdeb412972096856baaec))
+* publish prerelease notes to GitHub ([841def6](https://github.com/stsch83/ha-thermo-schedule-card/commit/841def6efcd6588d38b6ae5fd4542a30aa7ade2a))
+* swap release config before semantic-release on release branch ([6058e94](https://github.com/stsch83/ha-thermo-schedule-card/commit/6058e9444502b83b3e0ec0b6d795ccd02e09f118))
+
+### Chores
+
+* avoid skip-ci marker in release commits ([4b2b247](https://github.com/stsch83/ha-thermo-schedule-card/commit/4b2b247445edfc470679c47f933fac2fe06e1b88))
+
 ## [1.1.1](https://github.com/stsch83/ha-thermo-schedule-card/compare/v1.1.0...v1.1.1) (2026-12-17)
 
 ### Bug Fixes
