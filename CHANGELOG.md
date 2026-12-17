@@ -1,3 +1,9 @@
+## [1.1.6](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.5...v1.1.6) (2026-12-17)
+
+### Documentation
+
+* remove branching and release notes section from README ([13e4f1d](https://github.com/stsch83/thermo-schedule-card/commit/13e4f1d77a17c0c182c0bc1439b1c4df4439b7aa))
+
 ## [1.1.5](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.4...v1.1.5) (2026-12-17)
 
 ### Chores
