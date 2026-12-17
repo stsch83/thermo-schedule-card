@@ -330,6 +330,14 @@ const main = async () => {
     assert.match(await card.locator(".ts-plan-tab.selected").innerText(), /Standard/);
     console.log("Card rendered; active plan Standard selected");
 
+    // Read-only by default; gear toggles setup mode for editing
+    assert.equal(await card.locator(".ts-card.ts-readonly").count(), 1, "expected read-only card by default");
+    assert.equal(await card.locator(".ts-time-cell .time-btn").count(), 0, "expected no time buttons in read-only");
+    assert.equal(await card.locator(".ts-setup-gear").count(), 1, "expected setup gear button");
+    await card.locator(".ts-setup-gear").click();
+    await card.locator(".ts-card.ts-setup").waitFor({ timeout: 10000 });
+    console.log("Setup mode enabled via gear");
+
     // Cell cycle: Monday 06:00 Comfort -> Eco -> save
     await card.locator('[data-action="cycle"][data-day="monday"][data-time="06:00"]').click();
     const updated = await waitForSchedule(ws, "heizplan_test", (item) => {
