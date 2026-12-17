@@ -89,12 +89,20 @@ plans:
 
 ### Optionen
 
+Im visuellen Editor sind die Optionen in aufklappbare Gruppen gegliedert:
+**Allgemein** (inkl. Zellbeschriftung), **Statuszeile**, **Hervorhebung**,
+**Helfer / Entitäten** und **Pläne**.
+
 | Option | Standard | Beschreibung |
 |---|---|---|
 | `type` | – | `custom:thermo-schedule-card` |
 | `title` | `Heizzeiten` | Kartentitel |
+| `cell_label` | `mode_temp` | Inhalt der Zellen: `mode_temp` = Komfort/Eco + Temperatur, `temp` = nur Temperatur, `mode` = nur Komfort/Eco |
 | `show_title` | `true` | `false` blendet den Titel aus (oder `title: ""`) |
-| `show_add_row` | `true` | `false` blendet den „+ Zeile“-Button im Setup-Modus aus (im Read-only-Modus gibt es ihn ohnehin nicht) |
+| `show_status` | `true` | `false` blendet die gesamte Statuszeile aus |
+| `show_now` | `true` | `false` blendet „Jetzt: …“ in der Statuszeile aus |
+| `show_next_change` | `true` | `false` blendet „nächste Änderung …“ in der Statuszeile aus |
+| `status_alignment` | `left` | Ausrichtung der Statuszeile unterhalb des Titels: `left` (linksbündig) oder `right` (rechtsbündig); unabhängig vom Titel |
 | `highlight_current_day` | `true` | Zeichnet einen Rahmen um die komplette Spalte des heutigen Tages (2 px Abstand zu den Zellen) |
 | `highlight_current_time` | `true` | Zeichnet einen Rahmen um die komplette Zeile des zuletzt vergangenen Zeitpunkts |
 | `highlight_current_cell` | `true` | Zeichnet einen Rahmen um die aktive Zelle (heute + aktuelle Zeit); für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
@@ -110,8 +118,7 @@ Rahmen gezeichnet. Die aktive Zelle wird zusätzlich mit der jeweiligen
 Modusfarbe gefüllt (Textfarbe = Kartenhintergrund) und trägt die Klasse
 `.ts-active-cell`.
 
-Die alten Optionen `hide_title` / `hide_add_row` werden weiter als
-Rückfall akzeptiert.
+Die alte Option `hide_title` wird weiter als Rückfall akzeptiert.
 
 ### Sichtbarkeitsbedingungen (`visibility`)
 
@@ -129,6 +136,12 @@ werden:
 Aktiver Plan ist der erste Plan in der Liste, dessen Bedingungen zutreffen.
 Pläne ohne `visibility` gelten als Rückfall. Der aktive Plan wird mit einem
 „Aktiv“-Badge markiert und beim Öffnen automatisch ausgewählt.
+
+Die Statusanzeige („Jetzt“ / „nächste Änderung“) steht unterhalb des Titels und
+ist standardmäßig linksbündig. Sichtbarkeit (`show_status`), die Teile
+„Jetzt“ (`show_now`) und „nächste Änderung“ (`show_next_change`) sowie die
+Ausrichtung (`status_alignment`) sind getrennt einstellbar und unabhängig vom
+Titel; der Titel bleibt immer linksbündig.
 
 Die Temperatur-Einstellungen (Komfort/Eco) stehen rechtsbündig neben den
 Plan-Tabs in einer gemeinsamen Werkzeugleiste (`.ts-toolbar`).

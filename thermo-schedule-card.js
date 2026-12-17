@@ -68,8 +68,23 @@ const TS_MESSAGES = {
     rowExists: "Zeile {time} existiert bereits.",
     dayHasEntry: "{day} hat um {time} bereits einen Eintrag.",
     editorTitle: "Titel",
+    editorCellLabel: "Zellbeschriftung",
+    cellLabelModeTemp: "Komfort/Eco + Temperatur",
+    cellLabelTemp: "Nur Temperatur",
+    cellLabelMode: "Nur Komfort/Eco",
     editorShowTitle: "Titel anzeigen",
-    editorShowAddRow: "Zeile hinzufügen anzeigen",
+    editorStatusAlignment: "Ausrichtung Statuszeile",
+    editorShowStatus: "Statuszeile anzeigen",
+    editorShowNow: "Jetzt anzeigen",
+    editorShowNextChange: "Nächste Änderung anzeigen",
+    editorGroupGeneral: "Allgemein",
+    editorGroupStatus: "Statuszeile",
+    editorGroupHighlight: "Hervorhebung",
+    editorGroupEntities: "Helfer / Entitäten",
+    editorGroupPlans: "Pläne",
+    statusAlignLeft: "Linksbündig",
+    statusAlignRight: "Rechtsbündig",
+    statusAlignHidden: "Ausgeblendet",
     editorComfortEntity: "Komforttemperatur (input_number)",
     editorEcoEntity: "Ecotemperatur (input_number)",
     editorEntity: "Einzelner Zeitplan-Helfer (schedule, Fallback ohne Pläne)",
@@ -126,8 +141,23 @@ const TS_MESSAGES = {
     rowExists: "Row {time} already exists.",
     dayHasEntry: "{day} already has an entry at {time}.",
     editorTitle: "Title",
+    editorCellLabel: "Cell label",
+    cellLabelModeTemp: "Comfort/Eco + temperature",
+    cellLabelTemp: "Temperature only",
+    cellLabelMode: "Comfort/Eco only",
     editorShowTitle: "Show title",
-    editorShowAddRow: "Show add row button",
+    editorStatusAlignment: "Status line alignment",
+    editorShowStatus: "Show status line",
+    editorShowNow: "Show current status",
+    editorShowNextChange: "Show next change",
+    editorGroupGeneral: "General",
+    editorGroupStatus: "Status line",
+    editorGroupHighlight: "Highlighting",
+    editorGroupEntities: "Entities",
+    editorGroupPlans: "Plans",
+    statusAlignLeft: "Left",
+    statusAlignRight: "Right",
+    statusAlignHidden: "Hidden",
     editorComfortEntity: "Comfort temperature (input_number)",
     editorEcoEntity: "Eco temperature (input_number)",
     editorEntity: "Single schedule helper (schedule, fallback without plans)",
@@ -184,8 +214,23 @@ const TS_MESSAGES = {
     rowExists: "La ligne {time} existe déjà.",
     dayHasEntry: "{day} a déjà une entrée à {time}.",
     editorTitle: "Titre",
+    editorCellLabel: "Libellé des cellules",
+    cellLabelModeTemp: "Confort/Eco + température",
+    cellLabelTemp: "Température seule",
+    cellLabelMode: "Confort/Eco seul",
     editorShowTitle: "Afficher le titre",
-    editorShowAddRow: "Afficher le bouton d’ajout de ligne",
+    editorStatusAlignment: "Alignement de la ligne d’état",
+    editorShowStatus: "Afficher la ligne d’état",
+    editorShowNow: "Afficher l’état actuel",
+    editorShowNextChange: "Afficher le prochain changement",
+    editorGroupGeneral: "Général",
+    editorGroupStatus: "Ligne d’état",
+    editorGroupHighlight: "Mise en évidence",
+    editorGroupEntities: "Entités",
+    editorGroupPlans: "Plans",
+    statusAlignLeft: "Aligné à gauche",
+    statusAlignRight: "Aligné à droite",
+    statusAlignHidden: "Masqué",
     editorComfortEntity: "Température de confort (input_number)",
     editorEcoEntity: "Température éco (input_number)",
     editorEntity: "Assistant de planning unique (schedule, secours sans plans)",
@@ -242,8 +287,23 @@ const TS_MESSAGES = {
     rowExists: "La riga {time} esiste già.",
     dayHasEntry: "{day} ha già una voce alle {time}.",
     editorTitle: "Titolo",
+    editorCellLabel: "Etichetta celle",
+    cellLabelModeTemp: "Comfort/Eco + temperatura",
+    cellLabelTemp: "Solo temperatura",
+    cellLabelMode: "Solo Comfort/Eco",
     editorShowTitle: "Mostra titolo",
-    editorShowAddRow: "Mostra pulsante aggiungi riga",
+    editorStatusAlignment: "Allineamento riga di stato",
+    editorShowStatus: "Mostra riga di stato",
+    editorShowNow: "Mostra stato attuale",
+    editorShowNextChange: "Mostra prossimo cambio",
+    editorGroupGeneral: "Generale",
+    editorGroupStatus: "Riga di stato",
+    editorGroupHighlight: "Evidenziazione",
+    editorGroupEntities: "Entità",
+    editorGroupPlans: "Piani",
+    statusAlignLeft: "Allineato a sinistra",
+    statusAlignRight: "Allineato a destra",
+    statusAlignHidden: "Nascosto",
     editorComfortEntity: "Temperatura comfort (input_number)",
     editorEcoEntity: "Temperatura eco (input_number)",
     editorEntity: "Singolo helper di pianificazione (schedule, fallback senza piani)",
@@ -300,8 +360,23 @@ const TS_MESSAGES = {
     rowExists: "La fila {time} ya existe.",
     dayHasEntry: "{day} ya tiene una entrada a las {time}.",
     editorTitle: "Título",
+    editorCellLabel: "Etiqueta de celdas",
+    cellLabelModeTemp: "Confort/Eco + temperatura",
+    cellLabelTemp: "Solo temperatura",
+    cellLabelMode: "Solo Confort/Eco",
     editorShowTitle: "Mostrar título",
-    editorShowAddRow: "Mostrar botón añadir fila",
+    editorStatusAlignment: "Alineación de la línea de estado",
+    editorShowStatus: "Mostrar línea de estado",
+    editorShowNow: "Mostrar estado actual",
+    editorShowNextChange: "Mostrar próximo cambio",
+    editorGroupGeneral: "General",
+    editorGroupStatus: "Línea de estado",
+    editorGroupHighlight: "Resaltado",
+    editorGroupEntities: "Entidades",
+    editorGroupPlans: "Planes",
+    statusAlignLeft: "Alineado a la izquierda",
+    statusAlignRight: "Alineado a la derecha",
+    statusAlignHidden: "Oculto",
     editorComfortEntity: "Temperatura de confort (input_number)",
     editorEcoEntity: "Temperatura eco (input_number)",
     editorEntity: "Helper de horario único (schedule, alternativa sin planes)",
@@ -521,10 +596,13 @@ const TS_STYLES = `
   }
   .ts-setup-gear svg { width: 20px; height: 20px; }
   .ts-header {
-    display: flex; align-items: baseline; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap; padding: 18px 46px 6px 20px;
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 3px; padding: 18px 46px 6px 20px;
   }
-  .ts-header.no-title { justify-content: flex-end; padding-top: 12px; padding-bottom: 2px; }
+  .ts-header.no-title { padding-top: 12px; padding-bottom: 2px; }
+  .ts-title { text-align: left; }
+  .ts-status { align-self: flex-start; text-align: left; }
+  .ts-status.status-right { align-self: flex-end; text-align: right; }
   .ts-title { font-size: 20px; font-weight: 600; margin: 0; }
   .ts-status { font-size: 13px; color: var(--secondary-text-color); }
   .ts-status strong { color: var(--thermo-komfort-color); font-weight: 600; }
@@ -839,16 +917,33 @@ class ThermoScheduleCard extends HTMLElement {
     if (!planConfigs.length) {
       throw new Error("Bitte 'plans' oder einen schedule-Helfer als 'entity' angeben.");
     }
-    this._config = { ...config };
+    const flatConfig = { ...config };
+    for (const groupKey of ["group_general", "group_status", "group_highlight", "group_entities", "group_plans"]) {
+      const nested = flatConfig[groupKey];
+      if (nested && typeof nested === "object" && !Array.isArray(nested)) {
+        for (const [key, value] of Object.entries(nested)) {
+          if (value !== undefined) flatConfig[key] = value;
+        }
+        delete flatConfig[groupKey];
+      }
+    }
+    this._config = flatConfig;
     if (this._config.title === undefined) this._config.title = null;
     if (this._config.show_title === undefined) {
       this._config.show_title = this._config.hide_title !== true;
     }
-    if (this._config.show_add_row === undefined) {
-      this._config.show_add_row = this._config.hide_add_row !== true;
-    }
     for (const key of ["highlight_current_day", "highlight_current_time", "highlight_current_cell", "highlight_inactive_cells"]) {
       if (this._config[key] === undefined) this._config[key] = true;
+    }
+    if (this._config.show_status === undefined) {
+      this._config.show_status = this._config.status_alignment !== "hidden";
+    }
+    for (const key of ["show_now", "show_next_change"]) {
+      if (this._config[key] === undefined) this._config[key] = true;
+    }
+    if (this._config.cell_label === undefined) this._config.cell_label = "mode_temp";
+    if (this._config.status_alignment === undefined || this._config.status_alignment === "hidden") {
+      this._config.status_alignment = "left";
     }
     this._plans = planConfigs.map((p, i) => ({
       name: p.name || "Plan " + (i + 1),
@@ -1387,13 +1482,17 @@ class ThermoScheduleCard extends HTMLElement {
     };
   }
 
-  _cellLabel(mode) {
+  _cellLabel(mode, full) {
     const comfort = this._tempMeta(this._config.comfort_entity).value;
     const eco = this._tempMeta(this._config.eco_entity).value;
-    if (mode === "K") {
-      return comfort === null ? this._t("comfort") : this._t("comfort") + " " + tsFormatTemp(comfort) + "°";
-    }
-    return eco === null ? this._t("eco") : this._t("eco") + " " + tsFormatTemp(eco) + "°";
+    const temp = mode === "K" ? comfort : eco;
+    const modeLabel = mode === "K" ? this._t("comfort") : this._t("eco");
+    const modeTemp = temp === null ? modeLabel : modeLabel + " " + tsFormatTemp(temp) + "°";
+    if (full) return modeTemp;
+    const format = this._config.cell_label || "mode_temp";
+    if (format === "temp") return temp === null ? modeLabel : tsFormatTemp(temp) + "°";
+    if (format === "mode") return modeLabel;
+    return modeTemp;
   }
 
   _statusInfo(plan) {
@@ -1402,21 +1501,29 @@ class ThermoScheduleCard extends HTMLElement {
     if (!st) return { html: "", eco: false };
     const comfort = this._tempMeta(this._config.comfort_entity).value;
     const eco = this._tempMeta(this._config.eco_entity).value;
+    const showNow = this._config.show_now !== false;
+    const showNext = this._config.show_next_change !== false;
     if (st.state !== "on" && st.state !== "off") {
+      if (!showNow && !showNext) return { html: "", eco: false };
       return { html: tsEscape(this._t("status", { state: st.state })), eco: false };
     }
     const isComfort = st.state === "on";
     const temp = isComfort ? comfort : eco;
     const label = isComfort ? this._t("comfort") : this._t("eco");
     const tempText = temp === null ? "" : " (" + tsFormatTemp(temp) + " °C)";
-    let html = "<strong>" + tsEscape(this._t("now", { mode: label })) + tempText + "</strong>";
+    let html = "";
+    if (showNow) {
+      html += "<strong>" + tsEscape(this._t("now", { mode: label })) + tempText + "</strong>";
+    }
     const next = st.attributes?.next_event;
-    if (next) {
+    if (showNext && next) {
       const d = new Date(next);
       if (!isNaN(d.getTime())) {
         const hh = String(d.getHours()).padStart(2, "0");
         const mm = String(d.getMinutes()).padStart(2, "0");
-        html += tsEscape(this._t("nextChange", { time: hh + ":" + mm }));
+        let nextText = tsEscape(this._t("nextChange", { time: hh + ":" + mm }));
+        if (!showNow) nextText = nextText.replace(/^\s*·\s*/, "");
+        html += nextText;
       }
     }
     return { html, eco: !isComfort };
@@ -1868,6 +1975,7 @@ class ThermoScheduleCard extends HTMLElement {
             ' data-day="' + key + '" data-time="' + tsEscape(time) + '"';
           if (entry) {
             const label = this._cellLabel(entry.mode);
+            const fullLabel = this._cellLabel(entry.mode, true);
             const modeClass = entry.mode === "K" ? "cell-komfort" : "cell-eco";
             if (setup) {
               const nextHint = entry.mode === "K" ? this._t("eco") : "+";
@@ -1875,7 +1983,7 @@ class ThermoScheduleCard extends HTMLElement {
                 "<td" + tdAttrs + "><button class=\"mode-btn " + modeClass +
                 '" data-action="cycle" data-day="' + key + '" data-time="' + tsEscape(time) +
                 '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: nextHint })) + '" aria-label="' +
-                tsEscape(this._t("cellAria", { day: long, time, label, next: nextHint })) + '">' +
+                tsEscape(this._t("cellAria", { day: long, time, label: fullLabel, next: nextHint })) + '">' +
                 tsEscape(label) + "</button></td>";
             } else {
               body +=
@@ -1915,12 +2023,18 @@ class ThermoScheduleCard extends HTMLElement {
         "</div></div>"
       : "";
 
+    const statusMode =
+      this._config.show_status === false ? "hidden" : this._config.status_alignment === "right" ? "right" : "left";
+    const statusHtml =
+      statusMode !== "hidden" && statusInfo.html
+        ? '<div class="ts-status' + (statusInfo.eco ? " eco" : "") +
+          (statusMode === "right" ? " status-right" : "") + '">' + statusInfo.html + "</div>"
+        : "";
     const headerHtml =
-      hideTitle && !statusInfo.html
+      hideTitle && !statusHtml
         ? ""
         : '<div class="ts-header' + (hideTitle ? " no-title" : "") + '">' +
-          titleHtml +
-          '<div class="ts-status' + (statusInfo.eco ? " eco" : "") + '">' + statusInfo.html + "</div></div>";
+          titleHtml + statusHtml + "</div>";
 
     const tempsHtml = tempChips ? '<div class="ts-temps">' + tempChips + "</div>" : "";
     const toolbarHtml =
@@ -2032,17 +2146,94 @@ class ThermoScheduleCardEditor extends HTMLElement {
     this._form.data = this._config;
     const t = (key) => tsTranslate(this._hass, key);
     this._form.schema = [
-      { name: "title", label: t("editorTitle"), selector: { text: {} } },
-      { name: "show_title", label: t("editorShowTitle"), selector: { boolean: {} } },
-      { name: "show_add_row", label: t("editorShowAddRow"), selector: { boolean: {} } },
-      { name: "highlight_current_day", label: t("editorHighlightDay"), selector: { boolean: {} } },
-      { name: "highlight_current_time", label: t("editorHighlightTime"), selector: { boolean: {} } },
-      { name: "highlight_current_cell", label: t("editorHighlightCell"), selector: { boolean: {} } },
-      { name: "highlight_inactive_cells", label: t("editorHighlightInactive"), selector: { boolean: {} } },
-      { name: "comfort_entity", label: t("editorComfortEntity"), selector: { entity: { domain: "input_number" } } },
-      { name: "eco_entity", label: t("editorEcoEntity"), selector: { entity: { domain: "input_number" } } },
-      { name: "entity", label: t("editorEntity"), selector: { entity: { domain: "schedule" } } },
-      { name: "plans", label: t("editorPlans"), selector: { object: {} } },
+      {
+        type: "expandable",
+        name: "group_general",
+        flatten: true,
+        title: t("editorGroupGeneral"),
+        icon: "mdi:card-text-outline",
+        expanded: true,
+        schema: [
+          { name: "title", label: t("editorTitle"), selector: { text: {} } },
+          {
+            name: "cell_label",
+            label: t("editorCellLabel"),
+            selector: {
+              select: {
+                options: [
+                  { value: "mode_temp", label: t("cellLabelModeTemp") },
+                  { value: "temp", label: t("cellLabelTemp") },
+                  { value: "mode", label: t("cellLabelMode") },
+                ],
+              },
+            },
+          },
+          { name: "show_title", label: t("editorShowTitle"), selector: { boolean: {} } },
+        ],
+      },
+      {
+        type: "expandable",
+        name: "group_status",
+        flatten: true,
+        title: t("editorGroupStatus"),
+        icon: "mdi:message-text-clock-outline",
+        expanded: true,
+        schema: [
+          { name: "show_status", label: t("editorShowStatus"), selector: { boolean: {} } },
+          { name: "show_now", label: t("editorShowNow"), selector: { boolean: {} } },
+          { name: "show_next_change", label: t("editorShowNextChange"), selector: { boolean: {} } },
+          {
+            name: "status_alignment",
+            label: t("editorStatusAlignment"),
+            selector: {
+              select: {
+                options: [
+                  { value: "left", label: t("statusAlignLeft") },
+                  { value: "right", label: t("statusAlignRight") },
+                ],
+              },
+            },
+          },
+        ],
+      },
+      {
+        type: "expandable",
+        name: "group_highlight",
+        flatten: true,
+        title: t("editorGroupHighlight"),
+        icon: "mdi:table-row",
+        expanded: true,
+        schema: [
+          { name: "highlight_current_day", label: t("editorHighlightDay"), selector: { boolean: {} } },
+          { name: "highlight_current_time", label: t("editorHighlightTime"), selector: { boolean: {} } },
+          { name: "highlight_current_cell", label: t("editorHighlightCell"), selector: { boolean: {} } },
+          { name: "highlight_inactive_cells", label: t("editorHighlightInactive"), selector: { boolean: {} } },
+        ],
+      },
+      {
+        type: "expandable",
+        name: "group_entities",
+        flatten: true,
+        title: t("editorGroupEntities"),
+        icon: "mdi:home-thermometer-outline",
+        expanded: true,
+        schema: [
+          { name: "comfort_entity", label: t("editorComfortEntity"), selector: { entity: { domain: "input_number" } } },
+          { name: "eco_entity", label: t("editorEcoEntity"), selector: { entity: { domain: "input_number" } } },
+          { name: "entity", label: t("editorEntity"), selector: { entity: { domain: "schedule" } } },
+        ],
+      },
+      {
+        type: "expandable",
+        name: "group_plans",
+        flatten: true,
+        title: t("editorGroupPlans"),
+        icon: "mdi:calendar-clock",
+        expanded: true,
+        schema: [
+          { name: "plans", label: t("editorPlans"), selector: { object: {} } },
+        ],
+      },
     ];
   }
 }
