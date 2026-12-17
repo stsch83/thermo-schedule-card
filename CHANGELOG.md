@@ -1,3 +1,10 @@
+## [1.1.7](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.6...v1.1.7) (2026-12-17)
+
+### Chores
+
+* add dependabot configuration ([f694b90](https://github.com/stsch83/thermo-schedule-card/commit/f694b9030cee5a6aac1909f30d2cdeb21ca55326))
+* remove dead CSS and use generic stub config ([108ba4d](https://github.com/stsch83/thermo-schedule-card/commit/108ba4d68fd18f84f50c49b5534e670c44bb2fb8))
+
 ## [1.1.6](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.5...v1.1.6) (2026-12-17)
 
 ### Documentation
