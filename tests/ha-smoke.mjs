@@ -279,11 +279,19 @@ const main = async () => {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (err) => {
-    console.log("PAGE ERROR:", err.message);
+    console.log("PAGE ERROR:", err.message, err.stack);
     pageErrors.push(err.message);
   });
   page.on("console", (msg) => {
     if (msg.type() === "error") console.log("PAGE CONSOLE ERROR:", msg.text());
+  });
+  await page.addInitScript(() => {
+    window.addEventListener("error", (ev) => {
+      console.error("WINDOW ERROR: " + ev.message + " | " + (ev.error?.stack || ""));
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      console.error("UNHANDLED REJECTION: " + (ev.reason?.stack || ev.reason));
+    });
   });
 
   try {
@@ -305,6 +313,9 @@ const main = async () => {
       const el = document.querySelector("thermo-schedule-card");
       return {
         defined: !!customElements.get("thermo-schedule-card"),
+        ctor: customElements.get("thermo-schedule-card")?.toString().slice(0, 120),
+        parent: el?.parentElement?.tagName,
+        outer: el?.outerHTML.slice(0, 300),
         hasShadow: !!el?.shadowRoot,
         shadow: el?.shadowRoot ? el.shadowRoot.innerHTML.slice(0, 800) : null,
         resources: performance.getEntriesByType("resource").map((r) => r.name).filter((n) => n.includes("thermo")),
