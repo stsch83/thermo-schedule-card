@@ -1,3 +1,13 @@
+## [1.4.0](https://github.com/stsch83/thermo-schedule-card/compare/v1.3.0...v1.4.0) (2026-12-17)
+
+### Features
+
+* keep active cell highlighted until next schedule entry ([0b7cab7](https://github.com/stsch83/thermo-schedule-card/commit/0b7cab7ec7702fc31e32d23d8592e74636accd1e))
+
+### Chores
+
+* sync release with main ([f55b50a](https://github.com/stsch83/thermo-schedule-card/commit/f55b50aff4b33a350549cc5f9982c7be4ce4daaf))
+
 ## [1.3.0](https://github.com/stsch83/thermo-schedule-card/compare/v1.2.0...v1.3.0) (2026-12-17)
 
 ### Features
