@@ -95,13 +95,20 @@ plans:
 | `title` | `Heizzeiten` | Kartentitel |
 | `show_title` | `true` | `false` blendet den Titel aus (oder `title: ""`) |
 | `show_add_row` | `true` | `false` blendet den „+ Zeile“-Button aus |
-| `highlight_current_day` | `true` | Hebt die komplette Spalte des heutigen Tages hervor |
-| `highlight_current_time` | `true` | Hebt die komplette Zeile des zuletzt vergangenen Zeitpunkts hervor |
-| `highlight_current_cell` | `true` | Hebt die aktive Zelle (heute + aktuelle Zeit) hervor; für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
+| `highlight_current_day` | `true` | Zeichnet einen Rahmen um die komplette Spalte des heutigen Tages (2 px Abstand zu den Zellen) |
+| `highlight_current_time` | `true` | Zeichnet einen Rahmen um die komplette Zeile des zuletzt vergangenen Zeitpunkts |
+| `highlight_current_cell` | `true` | Zeichnet einen Rahmen um die aktive Zelle (heute + aktuelle Zeit); für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
+| `highlight_inactive_cells` | `true` | Schwächt nicht aktive Zellen ab: Zellen der aktiven Spalte/Zeile dezent getönt, alle übrigen Zellen außerhalb (Klasse `.ts-muted-cell`) ebenfalls mit reduzierter Deckkraft; `false` = nur Rahmen und aktive Zelle |
 | `comfort_entity` | – | `input_number`-Helfer für Komforttemperatur |
 | `eco_entity` | – | `input_number`-Helfer für Ecotemperatur |
 | `entity` | – | Einzelner `schedule`-Helfer (Alternative zu `plans`) |
 | `plans` | – | Liste aus `name`, `entity`, optional `visibility` |
+
+Die Hervorhebungen gelten nur für den aktiven Plan (per `visibility`
+ermittelten Scheduler); bei manuell gewähltem inaktivem Plan werden keine
+Rahmen gezeichnet. Die aktive Zelle wird zusätzlich mit der jeweiligen
+Modusfarbe gefüllt (Textfarbe = Kartenhintergrund) und trägt die Klasse
+`.ts-active-cell`.
 
 Die alten Optionen `hide_title` / `hide_add_row` werden weiter als
 Rückfall akzeptiert.
@@ -148,9 +155,15 @@ card_mod:
       --thermo-cell-radius: 12px;
       --thermo-font-size: 16px;
       --ts-highlight-color: #3b82f6;
-      --ts-today-bg: rgba(59, 130, 246, .14);
-      --ts-now-row-bg: rgba(59, 130, 246, .09);
-      --ts-now-cell-bg: rgba(59, 130, 246, .24);
+      --ts-highlight-width: 2px;
+      --ts-highlight-offset: 3px;
+      --ts-highlight-radius: 10px;
+      --ts-today-color: #3b82f6;
+      --ts-now-row-color: #3b82f6;
+      --ts-now-cell-color: #ff9800;
+      --ts-today-cell-bg: rgba(59, 130, 246, .08);
+      --ts-now-row-cell-bg: rgba(59, 130, 246, .06);
+      --ts-inactive-cell-opacity: .55;
     }
 ```
 
@@ -162,7 +175,7 @@ Wichtige Klassen:
 | Temperatur-Chips | `.temp-chip`, `.temp-chip.komfort`, `.temp-chip.eco`, `.temp-input`, `.temp-step-btn` |
 | Tabelle | `.ts-table-wrap`, `table.ts-table`, `.time-input`, `.time-btn`, `.row-delete` |
 | Zellen | `.mode-btn`, `.cell-komfort`, `.cell-eco`, `.cell-add` |
-| Hervorhebung | `.ts-today` (Tagesspalte), `.ts-now-row` (Zeitzeile), `.ts-now-cell` (aktive Zelle) |
+| Hervorhebung | `.ts-frame`, `.ts-today` (Rahmen Tagesspalte), `.ts-now-row` (Rahmen Zeitzeile), `.ts-now-cell` (Rahmen aktive Zelle), `.ts-active-cell` (aktive Zelle gefüllt), `.ts-today-cell` / `.ts-now-row-cell` (dezent getönte Zellen in aktiver Spalte/Zeile), `.ts-muted-cell` (abgeschwächte übrige Zellen) |
 | Pläne | `.ts-plans`, `.ts-plan-tab`, `.ts-plan-tab.selected`, `.ts-plan-tab.active`, `.ts-plan-badge` |
 | Dialoge | `.ts-picker-backdrop`, `.ts-picker`, `.ts-picker-grid button`, `.ts-dialog-actions`, `.ts-dialog-btn` |
 | Fuß | `.ts-footer`, `.add-row-btn`, `.save-status` |

@@ -75,6 +75,7 @@ const TS_MESSAGES = {
     editorHighlightDay: "Aktuellen Tag hervorheben",
     editorHighlightTime: "Aktuelle Zeitzeile hervorheben",
     editorHighlightCell: "Aktive Zelle hervorheben",
+    editorHighlightInactive: "Nicht aktive Zellen dezent hervorheben",
   },
   en: {
     days: {
@@ -130,6 +131,7 @@ const TS_MESSAGES = {
     editorHighlightDay: "Highlight current day",
     editorHighlightTime: "Highlight current time row",
     editorHighlightCell: "Highlight active cell",
+    editorHighlightInactive: "Subtly highlight inactive cells",
   },
   fr: {
     days: {
@@ -185,6 +187,7 @@ const TS_MESSAGES = {
     editorHighlightDay: "Mettre en évidence le jour actuel",
     editorHighlightTime: "Mettre en évidence la ligne horaire actuelle",
     editorHighlightCell: "Mettre en évidence la cellule active",
+    editorHighlightInactive: "Mettre en évidence subtilement les cellules inactives",
   },
   it: {
     days: {
@@ -240,6 +243,7 @@ const TS_MESSAGES = {
     editorHighlightDay: "Evidenzia giorno corrente",
     editorHighlightTime: "Evidenzia riga oraria corrente",
     editorHighlightCell: "Evidenzia cella attiva",
+    editorHighlightInactive: "Evidenzia leggermente le celle inattive",
   },
   es: {
     days: {
@@ -295,6 +299,7 @@ const TS_MESSAGES = {
     editorHighlightDay: "Resaltar día actual",
     editorHighlightTime: "Resaltar fila horaria actual",
     editorHighlightCell: "Resaltar celda activa",
+    editorHighlightInactive: "Resaltar sutilmente las celdas inactivas",
   },
 };
 
@@ -457,9 +462,15 @@ const TS_STYLES = `
     --thermo-cell-radius: 10px;
     --thermo-font-size: 14px;
     --ts-highlight-color: var(--primary-color);
-    --ts-today-bg: color-mix(in srgb, var(--ts-highlight-color) 14%, transparent);
-    --ts-now-row-bg: color-mix(in srgb, var(--ts-highlight-color) 9%, transparent);
-    --ts-now-cell-bg: color-mix(in srgb, var(--ts-highlight-color) 24%, transparent);
+    --ts-highlight-width: 2px;
+    --ts-highlight-offset: 3px;
+    --ts-highlight-radius: 10px;
+    --ts-today-color: var(--ts-highlight-color);
+    --ts-now-row-color: var(--ts-highlight-color);
+    --ts-now-cell-color: var(--ts-highlight-color);
+    --ts-today-cell-bg: color-mix(in srgb, var(--ts-today-color) 8%, transparent);
+    --ts-now-row-cell-bg: color-mix(in srgb, var(--ts-now-row-color) 6%, transparent);
+    --ts-inactive-cell-opacity: .55;
   }
   ha-card {
     display: block; width: 100%; box-sizing: border-box;
@@ -519,6 +530,49 @@ const TS_STYLES = `
   .temp-step-btn:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
   .temp-step-btn:active { transform: scale(.94); }
   .ts-table-wrap { overflow-x: auto; padding: 8px 20px 4px; }
+  .ts-table-frame { position: relative; display: inline-block; min-width: 100%; vertical-align: top; }
+  .ts-frame {
+    position: absolute;
+    display: none;
+    pointer-events: none;
+    border: var(--ts-highlight-width) solid var(--ts-highlight-color);
+    border-radius: var(--ts-highlight-radius);
+    box-sizing: border-box;
+    z-index: 2;
+  }
+  .ts-frame.visible { display: block; }
+  .ts-frame.ts-today { border-color: var(--ts-today-color); }
+  .ts-frame.ts-now-row { border-color: var(--ts-now-row-color); }
+  .ts-frame.ts-now-cell { border-color: var(--ts-now-cell-color); }
+  td.ts-active-cell .mode-btn.cell-komfort {
+    background: var(--thermo-komfort-color);
+    border-color: var(--thermo-komfort-color);
+    color: var(--ha-card-background, var(--card-background-color));
+  }
+  td.ts-active-cell .mode-btn.cell-eco {
+    background: var(--thermo-eco-color);
+    border-color: var(--thermo-eco-color);
+    color: var(--ha-card-background, var(--card-background-color));
+  }
+  td.ts-active-cell .cell-add {
+    background: var(--ts-highlight-color);
+    border-color: var(--ts-highlight-color);
+    color: var(--ha-card-background, var(--card-background-color));
+  }
+  td.ts-today-cell, td.ts-now-row-cell {
+    border-radius: 8px;
+    background: var(--ts-today-cell-bg);
+  }
+  td.ts-now-row-cell {
+    background: var(--ts-now-row-cell-bg);
+  }
+  td.ts-today-cell.ts-now-row-cell {
+    background: linear-gradient(0deg, var(--ts-now-row-cell-bg), var(--ts-now-row-cell-bg)), var(--ts-today-cell-bg);
+  }
+  td.ts-today-cell .mode-btn, td.ts-now-row-cell .mode-btn,
+  td.ts-muted-cell .mode-btn, td.ts-muted-cell .cell-add {
+    opacity: var(--ts-inactive-cell-opacity);
+  }
   table.ts-table {
     width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 6px;
   }
@@ -528,21 +582,6 @@ const TS_STYLES = `
   }
   .ts-table th.time-col { text-align: left; width: 112px; }
   .ts-table td { padding: 0; }
-  th.ts-today, td.ts-today {
-    border-radius: 8px;
-    background: var(--ts-today-bg);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-highlight-color) 45%, transparent);
-  }
-  td.ts-now-row {
-    border-radius: 8px;
-    background: var(--ts-now-row-bg);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-highlight-color) 35%, transparent);
-  }
-  td.ts-now-cell {
-    border-radius: 8px;
-    background: var(--ts-now-cell-bg);
-    box-shadow: inset 0 0 0 2px var(--ts-highlight-color);
-  }
   .ts-time-cell { display: flex; align-items: center; gap: 4px; }
   .time-input {
     font: inherit; font-size: var(--thermo-font-size);
@@ -700,9 +739,14 @@ class ThermoScheduleCard extends HTMLElement {
     this._lastSig = null;
     this._dialog = null;
     this._subscribedPlanIds = new Set();
-    this._resizeHandler = () => this._triggerVisibilityRefresh();
+    this._resizeHandler = () => {
+      this._triggerVisibilityRefresh();
+      this._positionHighlights();
+    };
     this._nowTimer = null;
     this._lastNowKey = null;
+    this._frameObserver = null;
+    this._frameRaf = null;
   }
 
   static getConfigElement() {
@@ -748,7 +792,7 @@ class ThermoScheduleCard extends HTMLElement {
     if (this._config.show_add_row === undefined) {
       this._config.show_add_row = this._config.hide_add_row !== true;
     }
-    for (const key of ["highlight_current_day", "highlight_current_time", "highlight_current_cell"]) {
+    for (const key of ["highlight_current_day", "highlight_current_time", "highlight_current_cell", "highlight_inactive_cells"]) {
       if (this._config[key] === undefined) this._config[key] = true;
     }
     this._plans = planConfigs.map((p, i) => ({
@@ -827,6 +871,14 @@ class ThermoScheduleCard extends HTMLElement {
     window.removeEventListener("resize", this._resizeHandler);
     clearTimeout(this._visTimer);
     this._stopClock();
+    if (this._frameRaf) {
+      cancelAnimationFrame(this._frameRaf);
+      this._frameRaf = null;
+    }
+    if (this._frameObserver) {
+      this._frameObserver.disconnect();
+      this._frameObserver = null;
+    }
     for (const plan of this._plans) clearTimeout(plan.saveTimer);
   }
 
@@ -835,7 +887,8 @@ class ThermoScheduleCard extends HTMLElement {
       this._config &&
       (this._config.highlight_current_day !== false ||
         this._config.highlight_current_time !== false ||
-        this._config.highlight_current_cell !== false)
+        this._config.highlight_current_cell !== false ||
+        this._config.highlight_inactive_cells !== false)
     );
   }
 
@@ -865,6 +918,88 @@ class ThermoScheduleCard extends HTMLElement {
       clearInterval(this._nowTimer);
       this._nowTimer = null;
     }
+  }
+
+  _setupFrameObserver() {
+    if (this._frameObserver) {
+      this._frameObserver.disconnect();
+      this._frameObserver = null;
+    }
+    if (typeof ResizeObserver === "undefined" || !this._contentEl) return;
+    const frame = this._contentEl.querySelector(".ts-table-frame");
+    if (!frame) return;
+    this._frameObserver = new ResizeObserver(() => this._positionHighlights());
+    this._frameObserver.observe(frame);
+  }
+
+  _schedulePositionHighlights() {
+    if (this._frameRaf) cancelAnimationFrame(this._frameRaf);
+    this._frameRaf = requestAnimationFrame(() => {
+      this._frameRaf = null;
+      this._positionHighlights();
+    });
+  }
+
+  _positionHighlights() {
+    const content = this._contentEl;
+    if (!content) return;
+    const frame = content.querySelector(".ts-table-frame");
+    if (!frame) return;
+    const frameRect = frame.getBoundingClientRect();
+    const state = this._highlightState || {};
+    const offset =
+      parseFloat(getComputedStyle(this).getPropertyValue("--ts-highlight-offset")) || 3;
+
+    const unionRects = (els) => {
+      const rects = els.filter(Boolean).map((el) => el.getBoundingClientRect());
+      if (!rects.length) return null;
+      const left = Math.min(...rects.map((r) => r.left));
+      const top = Math.min(...rects.map((r) => r.top));
+      const right = Math.max(...rects.map((r) => r.right));
+      const bottom = Math.max(...rects.map((r) => r.bottom));
+      return { left, top, width: right - left, height: bottom - top };
+    };
+
+    const place = (selector, rect) => {
+      const el = frame.querySelector(selector);
+      if (!el) return;
+      if (!rect) {
+        el.classList.remove("visible");
+        return;
+      }
+      el.style.left = rect.left - frameRect.left - offset + "px";
+      el.style.top = rect.top - frameRect.top - offset + "px";
+      el.style.width = Math.max(0, rect.width + offset * 2) + "px";
+      el.style.height = Math.max(0, rect.height + offset * 2) + "px";
+      el.classList.add("visible");
+    };
+
+    const dayHeader =
+      state.highlightDay && state.todayKey
+        ? frame.querySelector('thead th[data-day="' + state.todayKey + '"]')
+        : null;
+    const dayCells =
+      state.highlightDay && state.todayKey
+        ? [...frame.querySelectorAll('tbody td[data-day="' + state.todayKey + '"]')]
+        : [];
+    place(".ts-today", state.highlightDay ? unionRects([dayHeader, ...dayCells]) : null);
+
+    const rowCells =
+      state.highlightTime && state.activeTime
+        ? [...frame.querySelectorAll('tbody td[data-time="' + state.activeTime + '"]')]
+        : [];
+    place(".ts-now-row", state.highlightTime ? unionRects(rowCells) : null);
+
+    const nowCell =
+      state.highlightCell && state.todayKey && state.activeTime
+        ? frame.querySelector(
+            'tbody td[data-day="' + state.todayKey + '"][data-time="' + state.activeTime + '"]'
+          )
+        : null;
+    place(
+      ".ts-frame.ts-now-cell",
+      state.highlightCell && nowCell ? unionRects([nowCell]) : null
+    );
   }
 
   _currentPlan() {
@@ -1534,13 +1669,16 @@ class ThermoScheduleCard extends HTMLElement {
     const nowInfo = new Date();
     const todayKey = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][nowInfo.getDay()];
     const nowMinutes = nowInfo.getHours() * 60 + nowInfo.getMinutes();
-    const highlightDay = this._config.highlight_current_day !== false;
-    const highlightTime = this._config.highlight_current_time !== false;
-    const highlightCell = this._config.highlight_current_cell !== false;
+    const isActiveScheduler = this._activePlanIndex === this._selectedPlanIndex;
+    const highlightDay = isActiveScheduler && this._config.highlight_current_day !== false;
+    const highlightTime = isActiveScheduler && this._config.highlight_current_time !== false;
+    const highlightCell = isActiveScheduler && this._config.highlight_current_cell !== false;
+    const highlightInactive = isActiveScheduler && this._config.highlight_inactive_cells !== false;
     let activeTime = null;
     for (const t of rows) {
       if (tsMinutes(t) <= nowMinutes) activeTime = t;
     }
+    this._highlightState = { todayKey, activeTime, highlightDay, highlightTime, highlightCell };
 
     let plansHtml = "";
     if (this._plans.length > 1) {
@@ -1592,16 +1730,14 @@ class ThermoScheduleCard extends HTMLElement {
     } else {
       let head = '<tr><th class="time-col">' + tsEscape(this._t("time")) + "</th>";
       for (const [key, short] of this._days()) {
-        const cls = highlightDay && key === todayKey ? ' class="ts-today"' : "";
-        head += "<th" + cls + ">" + tsEscape(short) + "</th>";
+        head += '<th data-day="' + key + '">' + tsEscape(short) + "</th>";
       }
       head += "</tr>";
       let body = "";
       rows.forEach((time) => {
-        const isNowRow = highlightTime && time === activeTime;
         body += "<tr>";
         body +=
-          "<td" + (isNowRow ? ' class="ts-now-row"' : "") + '><div class="ts-time-cell">' +
+          '<td class="ts-time-td" data-time="' + tsEscape(time) + '"><div class="ts-time-cell">' +
           '<button class="time-input time-btn" type="button" data-action="row-time" data-time="' + tsEscape(time) +
           '" title="' + tsEscape(this._t("changeTime")) + '" aria-label="' + tsEscape(this._t("changeTimeAria", { time })) + '">' +
           "<span>" + tsEscape(time) + "</span>" +
@@ -1611,24 +1747,33 @@ class ThermoScheduleCard extends HTMLElement {
           '" title="' + tsEscape(this._t("deleteRowTitle", { time })) + '" aria-label="' + tsEscape(this._t("deleteRowAria", { time })) + '">✕</button>' +
           "</div></td>";
         for (const [key, , long] of this._days()) {
-          const tdClasses = [];
-          if (highlightDay && key === todayKey) tdClasses.push("ts-today");
-          if (isNowRow) tdClasses.push("ts-now-row");
-          if (highlightCell && key === todayKey && time === activeTime) tdClasses.push("ts-now-cell");
-          const tdClass = tdClasses.length ? ' class="' + tdClasses.join(" ") + '"' : "";
           const entry = this._entryFor(plan, key, time);
+          const isActiveCell =
+            highlightCell && key === todayKey && time === activeTime;
+          const cellClasses = [];
+          if (isActiveCell) cellClasses.push("ts-active-cell");
+          const inActiveDayCol = highlightInactive && highlightDay && key === todayKey;
+          const inActiveTimeRow = highlightInactive && highlightTime && time === activeTime;
+          if (!isActiveCell && highlightInactive) {
+            if (entry && inActiveDayCol) cellClasses.push("ts-today-cell");
+            if (entry && inActiveTimeRow) cellClasses.push("ts-now-row-cell");
+            if (!inActiveDayCol && !inActiveTimeRow) cellClasses.push("ts-muted-cell");
+          }
+          const tdAttrs =
+            (cellClasses.length ? ' class="' + cellClasses.join(" ") + '"' : "") +
+            ' data-day="' + key + '" data-time="' + tsEscape(time) + '"';
           if (entry) {
             const label = this._cellLabel(entry.mode);
             const nextHint = entry.mode === "K" ? this._t("eco") : "+";
             body +=
-              "<td" + tdClass + "><button class=\"mode-btn " + (entry.mode === "K" ? "cell-komfort" : "cell-eco") +
+              "<td" + tdAttrs + "><button class=\"mode-btn " + (entry.mode === "K" ? "cell-komfort" : "cell-eco") +
               '" data-action="cycle" data-day="' + key + '" data-time="' + tsEscape(time) +
               '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: nextHint })) + '" aria-label="' +
               tsEscape(this._t("cellAria", { day: long, time, label, next: nextHint })) + '">' +
               tsEscape(label) + "</button></td>";
           } else {
             body +=
-              "<td" + tdClass + '><button class="cell-add" data-action="cycle" data-day="' + key +
+              "<td" + tdAttrs + '><button class="cell-add" data-action="cycle" data-day="' + key +
               '" data-time="' + tsEscape(time) + '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: this._t("comfort") })) +
               '" aria-label="' + tsEscape(this._t("cellAria", { day: long, time, label: "+", next: this._t("comfort") })) +
               '">+</button></td>';
@@ -1637,8 +1782,12 @@ class ThermoScheduleCard extends HTMLElement {
         body += "</tr>";
       });
       tableHtml =
-        '<div class="ts-table-wrap"><table class="ts-table"><thead>' + head +
-        "</thead><tbody>" + body + "</tbody></table></div>";
+        '<div class="ts-table-wrap"><div class="ts-table-frame">' +
+        '<div class="ts-frame ts-today"></div>' +
+        '<div class="ts-frame ts-now-row"></div>' +
+        '<div class="ts-frame ts-now-cell"></div>' +
+        '<table class="ts-table"><thead>' + head +
+        "</thead><tbody>" + body + "</tbody></table></div></div>";
     }
 
     const hideAddRow =
@@ -1672,6 +1821,8 @@ class ThermoScheduleCard extends HTMLElement {
       tableHtml + footer + this._renderDialog();
 
     this._attachListeners();
+    this._setupFrameObserver();
+    this._schedulePositionHighlights();
   }
 
   _attachListeners() {
@@ -1770,6 +1921,7 @@ class ThermoScheduleCardEditor extends HTMLElement {
       { name: "highlight_current_day", label: t("editorHighlightDay"), selector: { boolean: {} } },
       { name: "highlight_current_time", label: t("editorHighlightTime"), selector: { boolean: {} } },
       { name: "highlight_current_cell", label: t("editorHighlightCell"), selector: { boolean: {} } },
+      { name: "highlight_inactive_cells", label: t("editorHighlightInactive"), selector: { boolean: {} } },
       { name: "comfort_entity", label: t("editorComfortEntity"), selector: { entity: { domain: "input_number" } } },
       { name: "eco_entity", label: t("editorEcoEntity"), selector: { entity: { domain: "input_number" } } },
       { name: "entity", label: t("editorEntity"), selector: { entity: { domain: "schedule" } } },
