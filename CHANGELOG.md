@@ -1,3 +1,9 @@
+## [1.1.3](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.2...v1.1.3) (2026-12-17)
+
+### Bug Fixes
+
+* wait for helper websocket commands in HA smoke test ([c372d3f](https://github.com/stsch83/thermo-schedule-card/commit/c372d3f9181ae19875fa8b9636697fe5d99df4ac))
+
 ## [1.1.2](https://github.com/stsch83/ha-thermo-schedule-card/compare/v1.1.1...v1.1.2) (2026-12-17)
 
 ### Bug Fixes
