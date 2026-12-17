@@ -95,6 +95,9 @@ plans:
 | `title` | `Heizzeiten` | Kartentitel |
 | `show_title` | `true` | `false` blendet den Titel aus (oder `title: ""`) |
 | `show_add_row` | `true` | `false` blendet den „+ Zeile“-Button aus |
+| `highlight_current_day` | `true` | Hebt die komplette Spalte des heutigen Tages hervor |
+| `highlight_current_time` | `true` | Hebt die komplette Zeile des zuletzt vergangenen Zeitpunkts hervor |
+| `highlight_current_cell` | `true` | Hebt die aktive Zelle (heute + aktuelle Zeit) hervor; für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
 | `comfort_entity` | – | `input_number`-Helfer für Komforttemperatur |
 | `eco_entity` | – | `input_number`-Helfer für Ecotemperatur |
 | `entity` | – | Einzelner `schedule`-Helfer (Alternative zu `plans`) |
@@ -144,6 +147,10 @@ card_mod:
       --thermo-eco-color: #607d8b;
       --thermo-cell-radius: 12px;
       --thermo-font-size: 16px;
+      --ts-highlight-color: #3b82f6;
+      --ts-today-bg: rgba(59, 130, 246, .14);
+      --ts-now-row-bg: rgba(59, 130, 246, .09);
+      --ts-now-cell-bg: rgba(59, 130, 246, .24);
     }
 ```
 
@@ -155,6 +162,7 @@ Wichtige Klassen:
 | Temperatur-Chips | `.temp-chip`, `.temp-chip.komfort`, `.temp-chip.eco`, `.temp-input`, `.temp-step-btn` |
 | Tabelle | `.ts-table-wrap`, `table.ts-table`, `.time-input`, `.time-btn`, `.row-delete` |
 | Zellen | `.mode-btn`, `.cell-komfort`, `.cell-eco`, `.cell-add` |
+| Hervorhebung | `.ts-today` (Tagesspalte), `.ts-now-row` (Zeitzeile), `.ts-now-cell` (aktive Zelle) |
 | Pläne | `.ts-plans`, `.ts-plan-tab`, `.ts-plan-tab.selected`, `.ts-plan-tab.active`, `.ts-plan-badge` |
 | Dialoge | `.ts-picker-backdrop`, `.ts-picker`, `.ts-picker-grid button`, `.ts-dialog-actions`, `.ts-dialog-btn` |
 | Fuß | `.ts-footer`, `.add-row-btn`, `.save-status` |

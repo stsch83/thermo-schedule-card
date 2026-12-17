@@ -72,6 +72,9 @@ const TS_MESSAGES = {
     editorEcoEntity: "Ecotemperatur (input_number)",
     editorEntity: "Einzelner Zeitplan-Helfer (schedule, Fallback ohne Pläne)",
     editorPlans: "Pläne (YAML-Liste mit name, entity, optional visibility)",
+    editorHighlightDay: "Aktuellen Tag hervorheben",
+    editorHighlightTime: "Aktuelle Zeitzeile hervorheben",
+    editorHighlightCell: "Aktive Zelle hervorheben",
   },
   en: {
     days: {
@@ -124,6 +127,9 @@ const TS_MESSAGES = {
     editorEcoEntity: "Eco temperature (input_number)",
     editorEntity: "Single schedule helper (schedule, fallback without plans)",
     editorPlans: "Plans (YAML list with name, entity, optional visibility)",
+    editorHighlightDay: "Highlight current day",
+    editorHighlightTime: "Highlight current time row",
+    editorHighlightCell: "Highlight active cell",
   },
   fr: {
     days: {
@@ -176,6 +182,9 @@ const TS_MESSAGES = {
     editorEcoEntity: "Température éco (input_number)",
     editorEntity: "Assistant de planning unique (schedule, secours sans plans)",
     editorPlans: "Plans (liste YAML avec name, entity, visibility facultative)",
+    editorHighlightDay: "Mettre en évidence le jour actuel",
+    editorHighlightTime: "Mettre en évidence la ligne horaire actuelle",
+    editorHighlightCell: "Mettre en évidence la cellule active",
   },
   it: {
     days: {
@@ -228,6 +237,9 @@ const TS_MESSAGES = {
     editorEcoEntity: "Temperatura eco (input_number)",
     editorEntity: "Singolo helper di pianificazione (schedule, fallback senza piani)",
     editorPlans: "Piani (elenco YAML con name, entity, visibility facoltativa)",
+    editorHighlightDay: "Evidenzia giorno corrente",
+    editorHighlightTime: "Evidenzia riga oraria corrente",
+    editorHighlightCell: "Evidenzia cella attiva",
   },
   es: {
     days: {
@@ -280,6 +292,9 @@ const TS_MESSAGES = {
     editorEcoEntity: "Temperatura eco (input_number)",
     editorEntity: "Helper de horario único (schedule, alternativa sin planes)",
     editorPlans: "Planes (lista YAML con name, entity, visibility opcional)",
+    editorHighlightDay: "Resaltar día actual",
+    editorHighlightTime: "Resaltar fila horaria actual",
+    editorHighlightCell: "Resaltar celda activa",
   },
 };
 
@@ -441,6 +456,10 @@ const TS_STYLES = `
     --thermo-eco-color: var(--state-climate-eco-color, var(--green-color, #4caf50));
     --thermo-cell-radius: 10px;
     --thermo-font-size: 14px;
+    --ts-highlight-color: var(--primary-color);
+    --ts-today-bg: color-mix(in srgb, var(--ts-highlight-color) 14%, transparent);
+    --ts-now-row-bg: color-mix(in srgb, var(--ts-highlight-color) 9%, transparent);
+    --ts-now-cell-bg: color-mix(in srgb, var(--ts-highlight-color) 24%, transparent);
   }
   ha-card {
     display: block; width: 100%; box-sizing: border-box;
@@ -509,6 +528,21 @@ const TS_STYLES = `
   }
   .ts-table th.time-col { text-align: left; width: 112px; }
   .ts-table td { padding: 0; }
+  th.ts-today, td.ts-today {
+    border-radius: 8px;
+    background: var(--ts-today-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-highlight-color) 45%, transparent);
+  }
+  td.ts-now-row {
+    border-radius: 8px;
+    background: var(--ts-now-row-bg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ts-highlight-color) 35%, transparent);
+  }
+  td.ts-now-cell {
+    border-radius: 8px;
+    background: var(--ts-now-cell-bg);
+    box-shadow: inset 0 0 0 2px var(--ts-highlight-color);
+  }
   .ts-time-cell { display: flex; align-items: center; gap: 4px; }
   .time-input {
     font: inherit; font-size: var(--thermo-font-size);
@@ -667,6 +701,8 @@ class ThermoScheduleCard extends HTMLElement {
     this._dialog = null;
     this._subscribedPlanIds = new Set();
     this._resizeHandler = () => this._triggerVisibilityRefresh();
+    this._nowTimer = null;
+    this._lastNowKey = null;
   }
 
   static getConfigElement() {
@@ -712,6 +748,9 @@ class ThermoScheduleCard extends HTMLElement {
     if (this._config.show_add_row === undefined) {
       this._config.show_add_row = this._config.hide_add_row !== true;
     }
+    for (const key of ["highlight_current_day", "highlight_current_time", "highlight_current_cell"]) {
+      if (this._config[key] === undefined) this._config[key] = true;
+    }
     this._plans = planConfigs.map((p, i) => ({
       name: p.name || "Plan " + (i + 1),
       entity: p.entity || "",
@@ -745,6 +784,7 @@ class ThermoScheduleCard extends HTMLElement {
       this._init();
       this._render();
     }
+    if (this.isConnected) this._startClock();
   }
 
   set hass(hass) {
@@ -776,6 +816,7 @@ class ThermoScheduleCard extends HTMLElement {
     }
     this._subscribe();
     window.addEventListener("resize", this._resizeHandler);
+    this._startClock();
   }
 
   disconnectedCallback() {
@@ -785,7 +826,45 @@ class ThermoScheduleCard extends HTMLElement {
     }
     window.removeEventListener("resize", this._resizeHandler);
     clearTimeout(this._visTimer);
+    this._stopClock();
     for (const plan of this._plans) clearTimeout(plan.saveTimer);
+  }
+
+  _highlightEnabled() {
+    return (
+      this._config &&
+      (this._config.highlight_current_day !== false ||
+        this._config.highlight_current_time !== false ||
+        this._config.highlight_current_cell !== false)
+    );
+  }
+
+  _nowKey() {
+    const d = new Date();
+    return (
+      d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() + "-" +
+      d.getHours() + ":" + d.getMinutes()
+    );
+  }
+
+  _startClock() {
+    this._stopClock();
+    if (!this._highlightEnabled()) return;
+    this._lastNowKey = this._nowKey();
+    this._nowTimer = setInterval(() => {
+      const key = this._nowKey();
+      if (key !== this._lastNowKey) {
+        this._lastNowKey = key;
+        this._render();
+      }
+    }, 15000);
+  }
+
+  _stopClock() {
+    if (this._nowTimer) {
+      clearInterval(this._nowTimer);
+      this._nowTimer = null;
+    }
   }
 
   _currentPlan() {
@@ -1452,6 +1531,16 @@ class ThermoScheduleCard extends HTMLElement {
     const ecoMeta = this._tempMeta(this._config.eco_entity);
     const statusInfo = this._statusInfo(plan);
     const rows = plan && !plan.error ? this._rowTimes(plan) : [];
+    const nowInfo = new Date();
+    const todayKey = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][nowInfo.getDay()];
+    const nowMinutes = nowInfo.getHours() * 60 + nowInfo.getMinutes();
+    const highlightDay = this._config.highlight_current_day !== false;
+    const highlightTime = this._config.highlight_current_time !== false;
+    const highlightCell = this._config.highlight_current_cell !== false;
+    let activeTime = null;
+    for (const t of rows) {
+      if (tsMinutes(t) <= nowMinutes) activeTime = t;
+    }
 
     let plansHtml = "";
     if (this._plans.length > 1) {
@@ -1502,13 +1591,17 @@ class ThermoScheduleCard extends HTMLElement {
       tableHtml = '<div class="ts-message">' + tsEscape(this._t("emptySchedule")) + "</div>";
     } else {
       let head = '<tr><th class="time-col">' + tsEscape(this._t("time")) + "</th>";
-      for (const [, short] of this._days()) head += "<th>" + tsEscape(short) + "</th>";
+      for (const [key, short] of this._days()) {
+        const cls = highlightDay && key === todayKey ? ' class="ts-today"' : "";
+        head += "<th" + cls + ">" + tsEscape(short) + "</th>";
+      }
       head += "</tr>";
       let body = "";
       rows.forEach((time) => {
+        const isNowRow = highlightTime && time === activeTime;
         body += "<tr>";
         body +=
-          '<td><div class="ts-time-cell">' +
+          "<td" + (isNowRow ? ' class="ts-now-row"' : "") + '><div class="ts-time-cell">' +
           '<button class="time-input time-btn" type="button" data-action="row-time" data-time="' + tsEscape(time) +
           '" title="' + tsEscape(this._t("changeTime")) + '" aria-label="' + tsEscape(this._t("changeTimeAria", { time })) + '">' +
           "<span>" + tsEscape(time) + "</span>" +
@@ -1518,19 +1611,24 @@ class ThermoScheduleCard extends HTMLElement {
           '" title="' + tsEscape(this._t("deleteRowTitle", { time })) + '" aria-label="' + tsEscape(this._t("deleteRowAria", { time })) + '">✕</button>' +
           "</div></td>";
         for (const [key, , long] of this._days()) {
+          const tdClasses = [];
+          if (highlightDay && key === todayKey) tdClasses.push("ts-today");
+          if (isNowRow) tdClasses.push("ts-now-row");
+          if (highlightCell && key === todayKey && time === activeTime) tdClasses.push("ts-now-cell");
+          const tdClass = tdClasses.length ? ' class="' + tdClasses.join(" ") + '"' : "";
           const entry = this._entryFor(plan, key, time);
           if (entry) {
             const label = this._cellLabel(entry.mode);
             const nextHint = entry.mode === "K" ? this._t("eco") : "+";
             body +=
-              "<td><button class=\"mode-btn " + (entry.mode === "K" ? "cell-komfort" : "cell-eco") +
+              "<td" + tdClass + "><button class=\"mode-btn " + (entry.mode === "K" ? "cell-komfort" : "cell-eco") +
               '" data-action="cycle" data-day="' + key + '" data-time="' + tsEscape(time) +
               '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: nextHint })) + '" aria-label="' +
               tsEscape(this._t("cellAria", { day: long, time, label, next: nextHint })) + '">' +
               tsEscape(label) + "</button></td>";
           } else {
             body +=
-              '<td><button class="cell-add" data-action="cycle" data-day="' + key +
+              "<td" + tdClass + '><button class="cell-add" data-action="cycle" data-day="' + key +
               '" data-time="' + tsEscape(time) + '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: this._t("comfort") })) +
               '" aria-label="' + tsEscape(this._t("cellAria", { day: long, time, label: "+", next: this._t("comfort") })) +
               '">+</button></td>';
@@ -1669,6 +1767,9 @@ class ThermoScheduleCardEditor extends HTMLElement {
       { name: "title", label: t("editorTitle"), selector: { text: {} } },
       { name: "show_title", label: t("editorShowTitle"), selector: { boolean: {} } },
       { name: "show_add_row", label: t("editorShowAddRow"), selector: { boolean: {} } },
+      { name: "highlight_current_day", label: t("editorHighlightDay"), selector: { boolean: {} } },
+      { name: "highlight_current_time", label: t("editorHighlightTime"), selector: { boolean: {} } },
+      { name: "highlight_current_cell", label: t("editorHighlightCell"), selector: { boolean: {} } },
       { name: "comfort_entity", label: t("editorComfortEntity"), selector: { entity: { domain: "input_number" } } },
       { name: "eco_entity", label: t("editorEcoEntity"), selector: { entity: { domain: "input_number" } } },
       { name: "entity", label: t("editorEntity"), selector: { entity: { domain: "schedule" } } },
