@@ -1,3 +1,9 @@
+## [1.1.4](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.3...v1.1.4) (2026-12-17)
+
+### Chores
+
+* add dedicated HACS validate workflow ([40b8237](https://github.com/stsch83/thermo-schedule-card/commit/40b82373b766e2b81cdd7640dc58d5db284be7e0))
+
 ## [1.1.3](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.2...v1.1.3) (2026-12-17)
 
 ### Bug Fixes
