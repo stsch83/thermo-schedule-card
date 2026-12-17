@@ -1,0 +1,1601 @@
+/* ThermoSchedule Card – Custom Lovelace Card
+ * Bindet einen schedule-Helfer (Komfort = on, Eco = off) sowie optional
+ * zwei input_number-Helfer für Komfort- und Ecotemperatur an.
+ *
+ * Card-Mod: offenes Shadow DOM, stabile Klassen (.ts-table,
+ * .time-input, .mode-btn.cell-komfort/.cell-eco, .row-delete, .add-row-btn,
+ * .temp-chip.komfort/.eco, .ts-header, .ts-status, .ts-legend, .save-status)
+ * und CSS-Variablen:
+ *   --thermo-komfort-color, --thermo-eco-color,
+ *   --thermo-cell-radius, --thermo-font-size
+ */
+
+const TS_DAYS = [
+  ["monday", "Mo", "Montag"],
+  ["tuesday", "Di", "Dienstag"],
+  ["wednesday", "Mi", "Mittwoch"],
+  ["thursday", "Do", "Donnerstag"],
+  ["friday", "Fr", "Freitag"],
+  ["saturday", "Sa", "Samstag"],
+  ["sunday", "So", "Sonntag"],
+];
+
+function tsMinutes(time) {
+  if (!time || typeof time !== "string") return 0;
+  const parts = time.split(":");
+  return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+}
+
+function tsScheduleMinutes(value) {
+  if (!value || typeof value !== "string") return 0;
+  const parts = value.split(":");
+  return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+}
+
+function tsFormatBoundary(value) {
+  const mins = tsScheduleMinutes(value);
+  if (mins >= 1440) return null;
+  return tsTimeFromMinutes(mins);
+}
+
+function tsTimeFromMinutes(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+}
+
+function tsToScheduleTime(time) {
+  if (!time) return "00:00:00";
+  return time.length === 5 ? time + ":00" : time;
+}
+
+function tsEmptyEntries() {
+  const entries = {};
+  for (const [key] of TS_DAYS) entries[key] = [];
+  return entries;
+}
+
+function tsScheduleItemToEntries(item) {
+  const entries = {};
+  for (const [key] of TS_DAYS) {
+    const ranges = Array.isArray(item[key]) ? item[key] : [];
+    const times = new Set();
+    for (const r of ranges) {
+      const from = tsFormatBoundary(r.from);
+      if (from) times.add(from);
+      const to = tsFormatBoundary(r.to);
+      if (to) times.add(to);
+    }
+    const sorted = [...times].sort((a, b) => tsMinutes(a) - tsMinutes(b));
+    const list = [];
+    let current = "E";
+    for (const time of sorted) {
+      const m = tsMinutes(time);
+      const active = ranges.some(
+        (r) => tsScheduleMinutes(r.from) <= m && m < tsScheduleMinutes(r.to)
+      );
+      const mode = active ? "K" : "E";
+      if (mode !== current) {
+        list.push({ time, mode });
+        current = mode;
+      }
+    }
+    entries[key] = list;
+  }
+  return entries;
+}
+
+function tsNormalizeDayEntries(list) {
+  const sorted = [...list].sort((a, b) => tsMinutes(a.time) - tsMinutes(b.time));
+  const out = [];
+  let current = "E";
+  for (const entry of sorted) {
+    if (entry.mode !== current) {
+      out.push({ time: entry.time, mode: entry.mode });
+      current = entry.mode;
+    }
+  }
+  return out;
+}
+
+function tsEntriesToSchedule(entries) {
+  const out = {};
+  for (const [key] of TS_DAYS) {
+    const normalized = tsNormalizeDayEntries(entries?.[key] || []);
+    const ranges = [];
+    let start = null;
+    for (const entry of normalized) {
+      if (entry.mode === "K" && start === null) {
+        start = entry.time;
+      } else if (entry.mode === "E" && start !== null) {
+        if (tsMinutes(entry.time) > tsMinutes(start)) {
+          ranges.push({ from: tsToScheduleTime(start), to: tsToScheduleTime(entry.time) });
+        }
+        start = null;
+      }
+    }
+    if (start !== null) {
+      ranges.push({ from: tsToScheduleTime(start), to: "24:00:00" });
+    }
+    out[key] = ranges;
+  }
+  return out;
+}
+
+function tsRangesFromItem(item) {
+  const out = {};
+  for (const [key] of TS_DAYS) {
+    const ranges = Array.isArray(item?.[key]) ? item[key] : [];
+    out[key] = ranges.map((r) => ({ from: r.from, to: r.to }));
+  }
+  return out;
+}
+
+function tsCloneEntries(entries) {
+  const out = {};
+  for (const [key] of TS_DAYS) {
+    out[key] = (entries?.[key] || []).map((e) => ({ time: e.time, mode: e.mode }));
+  }
+  return out;
+}
+
+function tsEscape(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function tsFormatTemp(value) {
+  const n = Number(value);
+  if (!isFinite(n)) return "";
+  return (Math.round(n * 10) / 10).toString().replace(".", ",");
+}
+
+const TS_STYLES = `
+  :host {
+    display: block; width: 100%;
+    --thermo-komfort-color: var(--state-climate-heat-color, #ff8100);
+    --thermo-eco-color: var(--state-climate-eco-color, #4caf50);
+    --thermo-cell-radius: 10px;
+    --thermo-font-size: 14px;
+  }
+  ha-card {
+    display: block; width: 100%; box-sizing: border-box;
+    overflow: hidden;
+    background: var(--ha-card-background, var(--card-background-color));
+    color: var(--primary-text-color);
+    border-radius: var(--ha-card-border-radius, 16px);
+  }
+  .ts-card {
+    font-size: var(--thermo-font-size);
+  }
+  .ts-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 18px 20px 6px;
+  }
+  .ts-header.no-title { justify-content: flex-end; padding-top: 12px; padding-bottom: 2px; }
+  .ts-title { font-size: 20px; font-weight: 600; margin: 0; }
+  .ts-status { font-size: 13px; color: var(--secondary-text-color); }
+  .ts-status strong { color: var(--thermo-komfort-color); font-weight: 600; }
+  .ts-status.eco strong { color: var(--thermo-eco-color); }
+  .ts-temps { display: flex; gap: 10px; padding: 2px 20px 8px; flex-wrap: wrap; }
+  .temp-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    background: var(--secondary-background-color, rgba(127, 127, 127, .12));
+    border: 1px solid var(--divider-color);
+  }
+  .temp-chip.komfort {
+    color: var(--thermo-komfort-color);
+    border-color: color-mix(in srgb, var(--thermo-komfort-color) 35%, transparent);
+  }
+  .temp-chip.eco {
+    color: var(--thermo-eco-color);
+    border-color: color-mix(in srgb, var(--thermo-eco-color) 30%, transparent);
+  }
+  .temp-chip .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .temp-chip.komfort .dot { background: var(--thermo-komfort-color); }
+  .temp-chip.eco .dot { background: var(--thermo-eco-color); }
+  .temp-input {
+    width: 38px; padding: 2px 2px; text-align: center;
+    font: inherit; font-weight: 700; color: inherit;
+    background: transparent; border: none; border-bottom: 1px solid transparent;
+    appearance: textfield; -moz-appearance: textfield;
+  }
+  .temp-input::-webkit-outer-spin-button,
+  .temp-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .temp-input:hover { border-bottom-color: color-mix(in srgb, currentColor 45%, transparent); }
+  .temp-input:focus { outline: none; border-bottom: 2px solid currentColor; }
+  .temp-unit { opacity: .8; }
+  .temp-step-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; padding: 0; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    background: transparent; color: inherit; cursor: pointer;
+    font: inherit; font-size: 15px; font-weight: 700; line-height: 1;
+  }
+  .temp-step-btn:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+  .temp-step-btn:active { transform: scale(.94); }
+  .ts-table-wrap { overflow-x: auto; padding: 8px 20px 4px; }
+  table.ts-table {
+    width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 6px;
+  }
+  .ts-table th {
+    font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    color: var(--secondary-text-color); text-transform: uppercase; padding: 2px 4px 6px;
+  }
+  .ts-table th.time-col { text-align: left; width: 112px; }
+  .ts-table td { padding: 0; }
+  .ts-time-cell { display: flex; align-items: center; gap: 4px; }
+  .time-input {
+    font: inherit; font-size: var(--thermo-font-size);
+    width: 88px; padding: 7px 8px;
+    color: var(--primary-text-color);
+    background: var(--secondary-background-color, transparent);
+    border: 1px solid var(--divider-color); border-radius: 8px;
+  }
+  .time-input:focus { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+  .time-btn {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
+    cursor: pointer; text-align: left; box-sizing: border-box;
+  }
+  .time-btn:hover { border-color: var(--primary-color); }
+  .time-btn svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: .65; }
+  .time-label { display: inline-flex; align-items: center; box-sizing: border-box; }
+  .cell-add {
+    width: 100%; min-width: 78px; padding: 8px 6px; white-space: nowrap;
+    border-radius: var(--thermo-cell-radius);
+    border: 1px dashed var(--divider-color); background: transparent;
+    color: var(--secondary-text-color); cursor: pointer;
+    font: inherit; font-size: var(--thermo-font-size); font-weight: 500;
+  }
+  .cell-add:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .ts-picker-backdrop {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; box-sizing: border-box;
+    background: rgba(0, 0, 0, .5);
+  }
+  .ts-picker {
+    background: var(--card-background-color, var(--ha-card-background, #1c1c1e));
+    color: var(--primary-text-color);
+    border: 1px solid var(--divider-color);
+    border-radius: 16px; padding: 18px;
+    width: min(520px, 100%); max-height: 85vh; overflow: auto;
+    box-sizing: border-box;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .4);
+  }
+  .ts-picker-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .ts-picker-title { font-size: 18px; font-weight: 600; }
+  .ts-picker-close {
+    border: none; background: transparent; color: var(--secondary-text-color);
+    width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 17px;
+  }
+  .ts-picker-close:hover { color: var(--primary-text-color); background: var(--divider-color); }
+  .ts-picker-cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+  .ts-picker-label {
+    font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--secondary-text-color); margin-bottom: 6px;
+  }
+  .ts-picker-grid { display: grid; gap: 6px; }
+  .ts-picker-grid.hours { grid-template-columns: repeat(6, 1fr); }
+  .ts-picker-grid.minutes { grid-template-columns: repeat(4, 1fr); }
+  .ts-picker-grid button {
+    min-height: 40px; padding: 4px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--divider-color); background: transparent;
+    color: var(--primary-text-color); font: inherit; font-size: 15px; font-weight: 500;
+  }
+  .ts-picker-grid button:hover { border-color: var(--primary-color); }
+  .ts-picker-grid button.selected {
+    background: color-mix(in srgb, var(--primary-color) 22%, transparent);
+    border-color: var(--primary-color); color: var(--primary-color); font-weight: 700;
+  }
+  .ts-dialog-days { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ts-dialog-days button {
+    min-height: 36px; min-width: 42px; padding: 4px 8px; border-radius: 8px;
+    border: 1px solid var(--divider-color); background: transparent;
+    color: var(--primary-text-color); cursor: pointer; font: inherit; font-size: 13px;
+  }
+  .ts-dialog-days button.selected {
+    border-color: var(--primary-color); color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 18%, transparent); font-weight: 700;
+  }
+  .ts-dialog-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .ts-dialog-modes .mode-btn.selected { box-shadow: 0 0 0 2px currentColor; }
+  .ts-dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .ts-dialog-btn {
+    min-height: 40px; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--divider-color); background: transparent;
+    color: var(--primary-text-color); cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
+  }
+  .ts-dialog-btn.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
+  .ts-dialog-btn.danger { color: var(--error-color, #db4437); border-color: color-mix(in srgb, var(--error-color, #db4437) 40%, transparent); }
+  .ts-picker-foot {
+    margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; font-size: 13px; color: var(--secondary-text-color);
+  }
+  .ts-picker-error { color: var(--error-color, #db4437); }
+  .row-delete {
+    border: none; background: transparent; color: var(--secondary-text-color);
+    width: 26px; height: 26px; border-radius: 50%;
+    cursor: pointer; font-size: 13px; line-height: 1;
+  }
+  .row-delete:hover { color: var(--primary-text-color); background: var(--divider-color); }
+  .mode-btn {
+    width: 100%; min-width: 78px; padding: 8px 6px; white-space: nowrap;
+    border-radius: var(--thermo-cell-radius);
+    border: 1px solid transparent; cursor: pointer;
+    font: inherit; font-size: var(--thermo-font-size); font-weight: 600;
+    transition: transform .05s ease, background .15s ease;
+  }
+  .mode-btn:active { transform: scale(.97); }
+  .mode-btn.cell-komfort {
+    color: var(--thermo-komfort-color);
+    background: color-mix(in srgb, var(--thermo-komfort-color) 18%, transparent);
+    border-color: color-mix(in srgb, var(--thermo-komfort-color) 35%, transparent);
+  }
+  .mode-btn.cell-eco {
+    color: var(--thermo-eco-color);
+    background: color-mix(in srgb, var(--thermo-eco-color) 16%, transparent);
+    border-color: color-mix(in srgb, var(--thermo-eco-color) 30%, transparent);
+  }
+  .mode-btn:disabled { opacity: .45; cursor: default; }
+  .ts-plans { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 20px 8px; }
+  .ts-plan-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px; min-height: 34px; box-sizing: border-box;
+    border: 1px solid var(--divider-color); background: transparent;
+    color: var(--primary-text-color); cursor: pointer; font: inherit; font-size: 13px; font-weight: 500;
+  }
+  .ts-plan-tab:hover { border-color: var(--primary-color); }
+  .ts-plan-tab.selected {
+    background: var(--primary-color); border-color: var(--primary-color);
+    color: var(--text-primary-color, #fff);
+  }
+  .ts-plan-tab.active:not(.selected) { border-color: var(--primary-color); color: var(--primary-color); }
+  .ts-plan-badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    padding: 2px 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--primary-color) 20%, transparent); color: var(--primary-color);
+  }
+  .ts-plan-tab.selected .ts-plan-badge {
+    background: color-mix(in srgb, var(--text-primary-color, #fff) 25%, transparent);
+    color: var(--text-primary-color, #fff);
+  }
+  .ts-footer-left, .ts-footer-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ts-undo-btn {
+    border: 1px solid var(--primary-color); background: transparent; color: var(--primary-color);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px;
+  }
+  .ts-undo-btn:hover { background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+  .ts-copy-select {
+    font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--divider-color);
+    background: var(--card-background-color, transparent); color: var(--primary-text-color);
+    min-height: 40px; width: 100%; box-sizing: border-box;
+  }
+  .ts-copy-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--secondary-text-color); }
+  .ts-copy-warning { font-size: 13px; color: var(--secondary-text-color); margin: 4px 0 8px; }
+  .ts-copy-dialog .ts-picker-cols { display: block; }
+  .ts-legend { display: flex; gap: 14px; padding: 0 20px 14px; font-size: 12px; color: var(--secondary-text-color); flex-wrap: wrap; }
+  .ts-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .ts-legend .dot.k { background: var(--thermo-komfort-color); }
+  .ts-legend .dot.e { background: var(--thermo-eco-color); }
+  .ts-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 10px 20px 18px; flex-wrap: wrap;
+  }
+  .ts-footer.no-add { justify-content: flex-end; padding-top: 4px; }
+  .add-row-btn {
+    border: 1px dashed var(--divider-color); background: transparent; color: var(--primary-text-color);
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 13px;
+  }
+  .add-row-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .add-row-btn:disabled { opacity: .45; cursor: default; }
+  .save-status { font-size: 12px; color: var(--secondary-text-color); }
+  .save-status.error { color: var(--error-color, #db4437); }
+  .ts-message { padding: 6px 20px 16px; color: var(--secondary-text-color); font-size: 14px; }
+  .ts-message.error { color: var(--error-color, #db4437); }
+`;
+
+class ThermoScheduleCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._plans = [];
+    this._selectedPlanIndex = 0;
+    this._activePlanIndex = -1;
+    this._autoSelectDone = false;
+    this._loaded = false;
+    this._error = null;
+    this._lastSig = null;
+    this._dialog = null;
+    this._copyDialog = null;
+    this._undoCopy = null;
+    this._subscribedPlanIds = new Set();
+    this._resizeHandler = () => this._triggerVisibilityRefresh();
+  }
+
+  static getConfigElement() {
+    return document.createElement("thermo-schedule-card-editor");
+  }
+
+  static getStubConfig() {
+    return {
+      title: "Heizzeiten",
+      entity: "schedule.heizzeiten_entwurf",
+      comfort_entity: "input_number.heizzeiten_komfort_temperatur",
+      eco_entity: "input_number.heizzeiten_eco_temperatur",
+    };
+  }
+
+  getCardSize() {
+    return 6;
+  }
+
+  getGridOptions() {
+    return {
+      columns: 12,
+      min_columns: 6,
+      rows: "auto",
+      min_rows: 4,
+    };
+  }
+
+  setConfig(config) {
+    const planConfigs =
+      Array.isArray(config?.plans) && config.plans.length
+        ? config.plans
+        : config?.entity
+          ? [{ name: config.plan_name || "Standard", entity: config.entity }]
+          : [];
+    if (!planConfigs.length) {
+      throw new Error("Bitte 'plans' oder einen schedule-Helfer als 'entity' angeben.");
+    }
+    this._config = { title: "Heizzeiten", ...config };
+    if (this._config.show_title === undefined) {
+      this._config.show_title = this._config.hide_title !== true;
+    }
+    if (this._config.show_add_row === undefined) {
+      this._config.show_add_row = this._config.hide_add_row !== true;
+    }
+    this._plans = planConfigs.map((p, i) => ({
+      name: p.name || "Plan " + (i + 1),
+      entity: p.entity || "",
+      visibility: Array.isArray(p.visibility)
+        ? p.visibility
+        : p.visibility
+          ? [p.visibility]
+          : [],
+      item: null,
+      entries: tsEmptyEntries(),
+      extraTimes: new Set(),
+      error: null,
+      dirty: false,
+      saving: false,
+      queued: false,
+      saveTimer: null,
+      status: "",
+      statusError: false,
+    }));
+    this._selectedPlanIndex = 0;
+    this._activePlanIndex = -1;
+    this._autoSelectDone = false;
+    this._loaded = false;
+    this._error = null;
+    this._initializing = false;
+    this._lastSig = null;
+    this._dialog = null;
+    this._copyDialog = null;
+    this._undoCopy = null;
+    this._subscribedPlanIds = new Set();
+    this._hasTemplateConditions = this._plans.some((p) => this._conditionsHaveTemplate(p.visibility));
+    if (this._hass) {
+      this._init();
+      this._render();
+    }
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (!this._config) return;
+    if (!this._initializing && !this._loaded) {
+      this._init();
+    }
+    const sig = this._stateSig();
+    if (sig !== this._lastSig) {
+      this._lastSig = sig;
+      this._render();
+      if (this._loaded) {
+        this._triggerVisibilityRefresh();
+        if (this._hasTemplateConditions) {
+          const now = Date.now();
+          if (!this._lastTemplateCheck || now - this._lastTemplateCheck > 3000) {
+            this._lastTemplateCheck = now;
+            this._triggerVisibilityRefresh();
+          }
+        }
+      }
+    }
+  }
+
+  connectedCallback() {
+    if (this._config && this._hass && !this._loaded && !this._initializing) {
+      this._init();
+    }
+    this._subscribe();
+    window.addEventListener("resize", this._resizeHandler);
+  }
+
+  disconnectedCallback() {
+    if (this._unsub) {
+      try { this._unsub(); } catch (_) { /* ignore */ }
+      this._unsub = null;
+    }
+    window.removeEventListener("resize", this._resizeHandler);
+    clearTimeout(this._visTimer);
+    for (const plan of this._plans) clearTimeout(plan.saveTimer);
+  }
+
+  _currentPlan() {
+    return this._plans[this._selectedPlanIndex] || null;
+  }
+
+  _conditionsHaveTemplate(conditions) {
+    for (const c of conditions || []) {
+      if (!c) continue;
+      if (c.condition === "template") return true;
+      if (Array.isArray(c.conditions) && this._conditionsHaveTemplate(c.conditions)) return true;
+    }
+    return false;
+  }
+
+  _collectConditionEntities(conditions, out) {
+    for (const c of conditions || []) {
+      if (!c) continue;
+      if (typeof c.entity === "string") out.add(c.entity);
+      if (typeof c.entity_id === "string") out.add(c.entity_id);
+      if (Array.isArray(c.conditions)) this._collectConditionEntities(c.conditions, out);
+    }
+  }
+
+  _stateSig() {
+    if (!this._hass || !this._config) return "";
+    const ids = new Set(
+      [this._config.comfort_entity, this._config.eco_entity].filter(Boolean)
+    );
+    for (const plan of this._plans) {
+      if (plan.entity) ids.add(plan.entity);
+      this._collectConditionEntities(plan.visibility, ids);
+    }
+    const parts = [...ids].map((id) => {
+      const st = this._hass.states[id];
+      return st ? st.state + "|" + (st.attributes?.next_event || "") : "missing";
+    });
+    if (this._hass.user?.id) parts.push("user:" + this._hass.user.id);
+    return parts.join(";");
+  }
+
+  async _init() {
+    if (this._initializing || this._loaded) return;
+    this._initializing = true;
+    for (const plan of this._plans) {
+      plan.status = "Lade …";
+      plan.statusError = false;
+    }
+    this._render();
+    try {
+      const items = await this._hass.callWS({ type: "schedule/list" });
+      this._allItems = Array.isArray(items) ? items : [];
+      for (const plan of this._plans) {
+        this._resolvePlanItem(plan);
+      }
+      this._error = null;
+      this._loaded = true;
+    } catch (err) {
+      this._error = "Laden fehlgeschlagen: " + (err?.message || err);
+      this._loaded = true;
+    }
+    this._initializing = false;
+    this._subscribe();
+    this._render();
+    this._refreshActivePlan();
+  }
+
+  _resolvePlanItem(plan) {
+    if (!this._allItems) return;
+    const entityId = plan.entity || "";
+    const objectId = entityId.includes(".") ? entityId.split(".")[1] : entityId;
+    const st = this._hass?.states?.[entityId];
+    const name = st?.attributes?.friendly_name;
+    const item =
+      this._allItems.find((it) => it.id === objectId) ||
+      this._allItems.find((it) => it.name === name) ||
+      null;
+    plan.item = item;
+    if (!item) {
+      plan.error =
+        "Zeitplan-Helfer „" + (entityId || "–") + "“ nicht gefunden. Nur gespeicherte schedule-Helfer werden unterstützt.";
+      plan.entries = tsEmptyEntries();
+    } else {
+      plan.error = null;
+      plan.entries = tsScheduleItemToEntries(item);
+    }
+    plan.status = "";
+    plan.statusError = false;
+  }
+
+  _subscribe() {
+    if (this._unsub || !this._hass?.connection?.subscribeMessage || !this._config) return;
+    this._hass.connection
+      .subscribeMessage(
+        (event) => this._onScheduleEvent(event),
+        { type: "schedule/subscribe" }
+      )
+      .then((unsub) => {
+        this._unsub = unsub;
+      })
+      .catch(() => {
+        /* Abo ist optional; schedule/list bleibt als Quelle */
+      });
+  }
+
+  _onScheduleEvent(event) {
+    if (!Array.isArray(event)) return;
+    let changed = false;
+    for (const change of event) {
+      if (!change || !change.item) continue;
+      const item = change.item;
+      for (const plan of this._plans) {
+        const matches =
+          (plan.item && plan.item.id === item.id) ||
+          (plan.entity && plan.entity.split(".")[1] === item.id);
+        if (!matches) continue;
+        if (change.change_type === "removed") {
+          plan.item = null;
+          plan.entries = tsEmptyEntries();
+          plan.error = "Zeitplan-Helfer „" + plan.entity + "“ wurde entfernt.";
+          changed = true;
+        } else {
+          plan.item = item;
+          plan.error = null;
+          this._subscribedPlanIds.add(item.id);
+          if (!plan.dirty && !plan.saving) {
+            const incoming = tsScheduleItemToEntries(item);
+            const same =
+              JSON.stringify(tsEntriesToSchedule(incoming)) ===
+              JSON.stringify(tsEntriesToSchedule(plan.entries));
+            if (!same) {
+              plan.entries = incoming;
+              changed = true;
+            }
+          }
+        }
+      }
+    }
+    if (changed) this._render();
+  }
+
+  _hasTemplate(conditions) {
+    return this._conditionsHaveTemplate(conditions);
+  }
+
+  async _evalConditions(conditions) {
+    if (!Array.isArray(conditions) || !conditions.length) return true;
+    for (const cond of conditions) {
+      if (!(await this._evalCondition(cond))) return false;
+    }
+    return true;
+  }
+
+  async _evalCondition(cond) {
+    if (!cond || typeof cond !== "object") return false;
+    switch (cond.condition) {
+      case "state": {
+        const eid = cond.entity || cond.entity_id;
+        const st = this._hass?.states?.[eid];
+        if (!st) return false;
+        if ("state" in cond) {
+          const wanted = Array.isArray(cond.state) ? cond.state : [cond.state];
+          return wanted.map(String).includes(st.state);
+        }
+        if ("state_not" in cond) {
+          const unwanted = Array.isArray(cond.state_not) ? cond.state_not : [cond.state_not];
+          return !unwanted.map(String).includes(st.state);
+        }
+        return true;
+      }
+      case "numeric_state": {
+        const eid = cond.entity || cond.entity_id;
+        const st = this._hass?.states?.[eid];
+        const val = Number(st?.state);
+        if (!isFinite(val)) return false;
+        if (cond.above !== undefined && !(val > Number(cond.above))) return false;
+        if (cond.below !== undefined && !(val < Number(cond.below))) return false;
+        return true;
+      }
+      case "screen":
+        return !!cond.media_query && window.matchMedia(cond.media_query).matches;
+      case "user":
+        return Array.isArray(cond.users) && cond.users.includes(this._hass?.user?.id);
+      case "time": {
+        const now = new Date();
+        const minutes = now.getHours() * 60 + now.getMinutes();
+        const parse = (v) => {
+          if (!v) return null;
+          const [h, m] = String(v).split(":").map(Number);
+          return h * 60 + (m || 0);
+        };
+        const after = parse(cond.after);
+        const before = parse(cond.before);
+        let ok = true;
+        if (after !== null && before !== null) {
+          ok = after <= before ? minutes >= after && minutes < before : minutes >= after || minutes < before;
+        } else if (after !== null) {
+          ok = minutes >= after;
+        } else if (before !== null) {
+          ok = minutes < before;
+        }
+        if (ok && Array.isArray(cond.weekdays) && cond.weekdays.length) {
+          const shortNames = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+          const longNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+          const today = now.getDay();
+          const wanted = cond.weekdays.map((w) => String(w).toLowerCase());
+          ok = wanted.includes(shortNames[today]) || wanted.includes(longNames[today]);
+        }
+        return ok;
+      }
+      case "template": {
+        const template = cond.value_template || cond.template;
+        if (!template || !this._hass?.callWS) return false;
+        try {
+          const res = await this._hass.callWS({ type: "render_template", template });
+          const s = String(res).trim().toLowerCase();
+          return s === "true" || s === "1" || s === "on" || s === "yes";
+        } catch (_) {
+          return false;
+        }
+      }
+      case "and": {
+        for (const c of cond.conditions || []) {
+          if (!(await this._evalCondition(c))) return false;
+        }
+        return true;
+      }
+      case "or": {
+        for (const c of cond.conditions || []) {
+          if (await this._evalCondition(c)) return true;
+        }
+        return false;
+      }
+      case "not": {
+        const list = Array.isArray(cond.conditions) ? cond.conditions : [cond.conditions];
+        return !(await this._evalConditions(list));
+      }
+      default:
+        return false;
+    }
+  }
+
+  _triggerVisibilityRefresh() {
+    if (this._visTimer) return;
+    this._visTimer = setTimeout(() => {
+      this._visTimer = null;
+      this._refreshActivePlan();
+    }, this._hasTemplateConditions ? 200 : 50);
+  }
+
+  async _refreshActivePlan() {
+    if (!this._loaded || !this._plans.length) return;
+    const seq = (this._visSeq = (this._visSeq || 0) + 1);
+    let active = -1;
+    for (let i = 0; i < this._plans.length; i++) {
+      const vis = this._plans[i].visibility;
+      if (!vis || !vis.length) continue;
+      if (await this._evalConditions(vis)) {
+        active = i;
+        break;
+      }
+    }
+    if (seq !== this._visSeq) return;
+    if (active === -1) {
+      const fallback = this._plans.findIndex((p) => !p.visibility || !p.visibility.length);
+      if (fallback !== -1) active = fallback;
+    }
+    const activeChanged = active !== this._activePlanIndex;
+    this._activePlanIndex = active;
+    let selectedChanged = false;
+    if (!this._autoSelectDone) {
+      this._autoSelectDone = true;
+      if (active !== -1 && active !== this._selectedPlanIndex) {
+        this._selectedPlanIndex = active;
+        selectedChanged = true;
+      }
+    }
+    if (activeChanged || selectedChanged) this._render();
+  }
+
+  _tempValue(entityId) {
+    if (!entityId || !this._hass) return null;
+    const st = this._hass.states[entityId];
+    if (!st) return null;
+    const v = Number(st.state);
+    return isFinite(v) ? v : null;
+  }
+
+  _tempMeta(entityId) {
+    const st = entityId ? this._hass?.states?.[entityId] : null;
+    const attrs = st?.attributes || {};
+    return {
+      value: this._tempValue(entityId),
+      min: Number.isFinite(Number(attrs.min)) ? Number(attrs.min) : 5,
+      max: Number.isFinite(Number(attrs.max)) ? Number(attrs.max) : 35,
+      step: Number.isFinite(Number(attrs.step)) && Number(attrs.step) > 0 ? Number(attrs.step) : 0.5,
+      unit: attrs.unit_of_measurement || "°C",
+    };
+  }
+
+  _cellLabel(mode) {
+    const comfort = this._tempMeta(this._config.comfort_entity).value;
+    const eco = this._tempMeta(this._config.eco_entity).value;
+    if (mode === "K") {
+      return comfort === null ? "Komfort" : "Komfort " + tsFormatTemp(comfort) + "°";
+    }
+    return eco === null ? "Eco" : "Eco " + tsFormatTemp(eco) + "°";
+  }
+
+  _statusInfo(plan) {
+    const entityId = plan?.entity;
+    const st = this._hass?.states?.[entityId];
+    if (!st) return { html: "", eco: false };
+    const comfort = this._tempMeta(this._config.comfort_entity).value;
+    const eco = this._tempMeta(this._config.eco_entity).value;
+    if (st.state !== "on" && st.state !== "off") {
+      return { html: "Status: " + tsEscape(st.state), eco: false };
+    }
+    const isComfort = st.state === "on";
+    const temp = isComfort ? comfort : eco;
+    const label = isComfort ? "Komfort" : "Eco";
+    const tempText = temp === null ? "" : " (" + tsFormatTemp(temp) + " °C)";
+    let html = "<strong>Jetzt: " + label + tempText + "</strong>";
+    const next = st.attributes?.next_event;
+    if (next) {
+      const d = new Date(next);
+      if (!isNaN(d.getTime())) {
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        html += " · nächste Änderung " + hh + ":" + mm;
+      }
+    }
+    return { html, eco: !isComfort };
+  }
+
+  _rowTimes(plan) {
+    const times = new Set();
+    if (!plan) return [];
+    for (const [key] of TS_DAYS) {
+      for (const entry of plan.entries[key] || []) times.add(entry.time);
+    }
+    for (const t of plan.extraTimes) times.add(t);
+    return [...times].sort((a, b) => tsMinutes(a) - tsMinutes(b));
+  }
+
+  _entryFor(plan, dayKey, time) {
+    if (!plan) return null;
+    return (plan.entries[dayKey] || []).find((e) => e.time === time) || null;
+  }
+
+  _findFreeTime(plan) {
+    const used = new Set(this._rowTimes(plan));
+    for (let h = 0; h < 24; h++) {
+      for (const m of ["00", "30"]) {
+        const t = String(h).padStart(2, "0") + ":" + m;
+        if (!used.has(t)) return t;
+      }
+    }
+    return "12:00";
+  }
+
+  _markDirty(plan) {
+    if (!plan) return;
+    if (this._undoCopy && this._plans[this._undoCopy.targetIndex] === plan) {
+      this._undoCopy = null;
+    }
+    plan.dirty = true;
+    plan.status = "Speichert …";
+    plan.statusError = false;
+    this._setStatusText(plan);
+    clearTimeout(plan.saveTimer);
+    plan.saveTimer = setTimeout(() => this._saveNow(plan), 400);
+  }
+
+  _setStatusText(plan) {
+    if (plan && plan !== this._currentPlan()) return;
+    const el = this.shadowRoot?.querySelector(".save-status");
+    if (el) {
+      el.textContent = plan ? plan.status : "";
+      el.classList.toggle("error", !!plan?.statusError);
+    }
+  }
+
+  async _saveNow(plan) {
+    if (!plan) return;
+    if (plan.saving) {
+      plan.queued = true;
+      return;
+    }
+    if (!plan.item || !this._hass) return;
+    plan.saving = true;
+    plan.status = "Speichert …";
+    plan.statusError = false;
+    this._setStatusText(plan);
+    const payload = {
+      type: "schedule/update",
+      schedule_id: plan.item.id,
+      name: plan.item.name,
+      ...tsEntriesToSchedule(plan.entries),
+    };
+    if (plan.item.icon) payload.icon = plan.item.icon;
+    try {
+      const updated = await this._hass.callWS(payload);
+      if (updated) plan.item = updated;
+      plan.dirty = false;
+      plan.status = "Gespeichert ✓";
+      plan.statusError = false;
+    } catch (err) {
+      plan.dirty = false;
+      plan.status = "Fehler: " + (err?.message || err);
+      plan.statusError = true;
+    }
+    plan.saving = false;
+    if (plan === this._currentPlan()) this._render();
+    if (plan.queued) {
+      plan.queued = false;
+      this._saveNow(plan);
+    }
+  }
+
+  _dayLabel(dayKey) {
+    const d = TS_DAYS.find(([k]) => k === dayKey);
+    return d ? d[2] : dayKey;
+  }
+
+  _cycleCell(dayKey, time) {
+    const plan = this._currentPlan();
+    if (!plan || plan.error) return;
+    const list = plan.entries[dayKey] || [];
+    const existing = list.find((e) => e.time === time);
+    let next;
+    if (!existing) {
+      next = [...list, { time, mode: "K" }];
+    } else if (existing.mode === "K") {
+      next = list.map((e) => (e.time === time ? { time, mode: "E" } : e));
+    } else {
+      next = list.filter((e) => e.time !== time);
+    }
+    plan.entries[dayKey] = next.sort((a, b) => tsMinutes(a.time) - tsMinutes(b.time));
+    this._markDirty(plan);
+    this._render();
+  }
+
+  _openRowTimeDialog(time) {
+    const parts = time.split(":");
+    this._dialog = {
+      kind: "rowtime",
+      hour: parts[0],
+      minute: parts[1],
+      originalTime: time,
+      error: "",
+    };
+    this._render();
+  }
+
+  _openNewRowDialog() {
+    const plan = this._currentPlan();
+    if (!plan || plan.error) return;
+    const time = this._findFreeTime(plan);
+    const parts = time.split(":");
+    this._dialog = {
+      kind: "newrow",
+      hour: parts[0],
+      minute: parts[1],
+      originalTime: null,
+      error: "",
+    };
+    this._render();
+  }
+
+  _closeDialog() {
+    this._dialog = null;
+    this._render();
+  }
+
+  _updateDialog(patch) {
+    if (!this._dialog) return;
+    Object.assign(this._dialog, patch);
+    this._dialog.error = "";
+    this._render();
+  }
+
+  _saveRowDialog() {
+    const d = this._dialog;
+    const plan = this._currentPlan();
+    if (!d || !plan) return;
+    const newTime = d.hour + ":" + d.minute;
+    if (d.kind === "newrow") {
+      if (this._rowTimes(plan).includes(newTime)) {
+        d.error = "Zeile " + newTime + " existiert bereits.";
+        this._render();
+        return;
+      }
+      plan.extraTimes.add(newTime);
+      this._dialog = null;
+      this._render();
+      return;
+    }
+    const oldTime = d.originalTime;
+    if (newTime === oldTime) {
+      this._dialog = null;
+      this._render();
+      return;
+    }
+    for (const [key] of TS_DAYS) {
+      const list = plan.entries[key] || [];
+      if (list.some((e) => e.time === oldTime) && list.some((e) => e.time === newTime)) {
+        d.error = this._dayLabel(key) + " hat um " + newTime + " bereits einen Eintrag.";
+        this._render();
+        return;
+      }
+    }
+    let moved = false;
+    for (const [key] of TS_DAYS) {
+      const list = plan.entries[key] || [];
+      if (list.some((e) => e.time === oldTime)) {
+        plan.entries[key] = list
+          .map((e) => (e.time === oldTime ? { time: newTime, mode: e.mode } : e))
+          .sort((a, b) => tsMinutes(a.time) - tsMinutes(b.time));
+        moved = true;
+      }
+    }
+    if (plan.extraTimes.has(oldTime)) {
+      plan.extraTimes.delete(oldTime);
+      plan.extraTimes.add(newTime);
+      moved = true;
+    }
+    this._dialog = null;
+    if (moved) this._markDirty(plan);
+    this._render();
+  }
+
+  _deleteRow(time) {
+    const plan = this._currentPlan();
+    if (!plan) return;
+    plan.extraTimes.delete(time);
+    for (const [key] of TS_DAYS) {
+      const list = plan.entries[key] || [];
+      if (list.some((e) => e.time === time)) {
+        plan.entries[key] = tsNormalizeDayEntries(list.filter((e) => e.time !== time));
+      }
+    }
+    this._markDirty(plan);
+    this._render();
+  }
+
+  _setTemp(entityId, meta, value) {
+    if (!entityId) return;
+    let v = Math.max(meta.min, Math.min(meta.max, Math.round(value / meta.step) * meta.step));
+    v = Math.round(v * 100) / 100;
+    this._hass.callService("input_number", "set_value", { entity_id: entityId, value: v });
+    const plan = this._currentPlan();
+    if (plan) {
+      plan.status = "Gespeichert ✓";
+      plan.statusError = false;
+      this._setStatusText(plan);
+    }
+  }
+
+  _changeTemp(entityId, meta, input) {
+    if (!entityId) return;
+    const v = parseFloat(String(input.value).replace(",", "."));
+    if (!isFinite(v)) {
+      input.value = meta.value === null ? "" : String(meta.value);
+      return;
+    }
+    input.value = String(v);
+    this._setTemp(entityId, meta, v);
+  }
+
+  _stepTemp(cls, delta) {
+    const isComfort = cls === "komfort";
+    const entityId = isComfort ? this._config.comfort_entity : this._config.eco_entity;
+    const meta = this._tempMeta(entityId);
+    if (meta.value === null) return;
+    this._setTemp(entityId, meta, meta.value + delta * meta.step);
+  }
+
+  _openCopyDialog() {
+    if (this._plans.length < 2) return;
+    const source = this._selectedPlanIndex;
+    let target = 0;
+    for (let i = 0; i < this._plans.length; i++) {
+      if (i !== source) {
+        target = i;
+        break;
+      }
+    }
+    this._copyDialog = { source, target, error: "", busy: false };
+    this._render();
+  }
+
+  _closeCopyDialog() {
+    this._copyDialog = null;
+    this._render();
+  }
+
+  _updateCopyDialog(patch) {
+    if (!this._copyDialog) return;
+    Object.assign(this._copyDialog, patch);
+    this._copyDialog.error = "";
+    this._render();
+  }
+
+  async _performCopy() {
+    const d = this._copyDialog;
+    if (!d || d.busy) return;
+    if (d.source === d.target) {
+      d.error = "Quelle und Ziel müssen unterschiedlich sein.";
+      this._render();
+      return;
+    }
+    const src = this._plans[d.source];
+    const tgt = this._plans[d.target];
+    if (!src?.item || !tgt?.item) {
+      d.error = "Ein beteiligter Zeitplan-Helfer ist nicht verfügbar.";
+      this._render();
+      return;
+    }
+    clearTimeout(tgt.saveTimer);
+    const ranges = tsEntriesToSchedule(src.entries);
+    const prevRanges = tsRangesFromItem(tgt.item);
+    const prevEntries = tsCloneEntries(tgt.entries);
+    d.busy = true;
+    d.error = "";
+    this._render();
+    const payload = {
+      type: "schedule/update",
+      schedule_id: tgt.item.id,
+      name: tgt.item.name,
+      ...ranges,
+    };
+    if (tgt.item.icon) payload.icon = tgt.item.icon;
+    try {
+      const updated = await this._hass.callWS(payload);
+      if (updated) tgt.item = updated;
+      else Object.assign(tgt.item, ranges);
+      tgt.entries = tsScheduleItemToEntries(tgt.item);
+      tgt.extraTimes = new Set();
+      tgt.dirty = false;
+      tgt.saving = false;
+      tgt.queued = false;
+      tgt.status = "Kopiert von „" + src.name + "“ ✓";
+      tgt.statusError = false;
+      this._undoCopy = {
+        targetIndex: d.target,
+        ranges: prevRanges,
+        entries: prevEntries,
+      };
+      this._copyDialog = null;
+    } catch (err) {
+      d.busy = false;
+      d.error = "Kopieren fehlgeschlagen: " + (err?.message || err);
+    }
+    this._render();
+  }
+
+  async _undoCopyNow() {
+    const u = this._undoCopy;
+    if (!u) return;
+    const tgt = this._plans[u.targetIndex];
+    if (!tgt?.item) {
+      this._undoCopy = null;
+      this._render();
+      return;
+    }
+    const payload = {
+      type: "schedule/update",
+      schedule_id: tgt.item.id,
+      name: tgt.item.name,
+      ...u.ranges,
+    };
+    if (tgt.item.icon) payload.icon = tgt.item.icon;
+    try {
+      const updated = await this._hass.callWS(payload);
+      if (updated) tgt.item = updated;
+      else Object.assign(tgt.item, u.ranges);
+      tgt.entries = tsCloneEntries(u.entries);
+      tgt.extraTimes = new Set();
+      tgt.dirty = false;
+      tgt.saving = false;
+      tgt.queued = false;
+      tgt.status = "Rückgängig gemacht ✓";
+      tgt.statusError = false;
+    } catch (err) {
+      tgt.status = "Rückgängig fehlgeschlagen: " + (err?.message || err);
+      tgt.statusError = true;
+    }
+    this._undoCopy = null;
+    this._render();
+  }
+
+  _selectPlan(index) {
+    if (index < 0 || index >= this._plans.length) return;
+    this._selectedPlanIndex = index;
+    this._autoSelectDone = true;
+    this._dialog = null;
+    this._copyDialog = null;
+    this._render();
+  }
+
+  _renderDialog() {
+    const d = this._dialog;
+    if (!d) return "";
+    const minuteValue = parseInt(d.minute, 10) || 0;
+    const minutes = [];
+    for (let m = 0; m < 60; m += 5) minutes.push(m);
+    if (!minutes.includes(minuteValue)) minutes.push(minuteValue);
+    minutes.sort((a, b) => a - b);
+    let hoursHtml = "";
+    for (let h = 0; h < 24; h++) {
+      const hh = String(h).padStart(2, "0");
+      hoursHtml +=
+        '<button type="button" data-dialog-hour="' + hh + '"' +
+        (hh === d.hour ? ' class="selected"' : "") + ">" + hh + "</button>";
+    }
+    let minutesHtml = "";
+    for (const m of minutes) {
+      const mm = String(m).padStart(2, "0");
+      minutesHtml +=
+        '<button type="button" data-dialog-minute="' + mm + '"' +
+        (mm === d.minute ? ' class="selected"' : "") + ">" + mm + "</button>";
+    }
+    const title = d.kind === "newrow" ? "Neue Zeile" : "Uhrzeit ändern";
+    const foot = d.error || ("Auswahl: " + d.hour + ":" + d.minute);
+    return (
+      '<div class="ts-picker-backdrop" data-dialog-close>' +
+      '<div class="ts-picker" role="dialog" aria-modal="true" aria-label="' + tsEscape(title) + '">' +
+      '<div class="ts-picker-head"><span class="ts-picker-title">' + tsEscape(title) + "</span>" +
+      '<button type="button" class="ts-picker-close" data-dialog-close aria-label="Schließen">✕</button></div>' +
+      '<div class="ts-picker-cols">' +
+      '<div><div class="ts-picker-label">Stunde</div><div class="ts-picker-grid hours">' + hoursHtml + "</div></div>" +
+      '<div><div class="ts-picker-label">Minute</div><div class="ts-picker-grid minutes">' + minutesHtml + "</div></div>" +
+      "</div>" +
+      '<div class="ts-picker-foot"><span class="' + (d.error ? "ts-picker-error" : "") + '">' + tsEscape(foot) + "</span></div>" +
+      '<div class="ts-dialog-actions">' +
+      '<button type="button" class="ts-dialog-btn" data-dialog-close>Abbrechen</button>' +
+      '<button type="button" class="ts-dialog-btn primary" data-dialog-save>Speichern</button>' +
+      "</div></div></div>"
+    );
+  }
+
+  _renderCopyDialog() {
+    const d = this._copyDialog;
+    if (!d) return "";
+    const options = (selected) =>
+      this._plans
+        .map(
+          (p, i) =>
+            '<option value="' + i + '"' + (i === selected ? " selected" : "") + ">" + tsEscape(p.name) + "</option>"
+        )
+        .join("");
+    const src = this._plans[d.source];
+    const tgt = this._plans[d.target];
+    const foot =
+      d.error ||
+      "„" + (tgt ? tgt.name : "") + "“ wird mit dem Inhalt von „" + (src ? src.name : "") + "“ überschrieben.";
+    return (
+      '<div class="ts-picker-backdrop" data-copy-close>' +
+      '<div class="ts-picker ts-copy-dialog" role="dialog" aria-modal="true" aria-label="Plan kopieren">' +
+      '<div class="ts-picker-head"><span class="ts-picker-title">Plan kopieren</span>' +
+      '<button type="button" class="ts-picker-close" data-copy-close aria-label="Schließen">✕</button></div>' +
+      '<label class="ts-copy-row">Von Plan<select class="ts-copy-select" data-copy-source>' + options(d.source) + "</select></label>" +
+      '<label class="ts-copy-row">Nach Plan<select class="ts-copy-select" data-copy-target>' + options(d.target) + "</select></label>" +
+      '<div class="ts-copy-warning ' + (d.error ? "ts-picker-error" : "") + '">' + tsEscape(foot) + "</div>" +
+      '<div class="ts-dialog-actions">' +
+      '<button type="button" class="ts-dialog-btn" data-copy-close>Abbrechen</button>' +
+      '<button type="button" class="ts-dialog-btn primary" data-copy-confirm' +
+      (d.busy || d.source === d.target ? " disabled" : "") + ">" + (d.busy ? "Kopiere …" : "Kopieren") + "</button>" +
+      "</div></div></div>"
+    );
+  }
+
+  _ensureDom() {
+    if (this._contentEl && this._contentEl.isConnected) return;
+    this.shadowRoot.innerHTML =
+      "<style>" + TS_STYLES + "</style>" +
+      '<ha-card><div class="ts-card"><div class="ts-content"></div></div></ha-card>';
+    this._contentEl = this.shadowRoot.querySelector(".ts-content");
+  }
+
+  _render() {
+    if (!this._config) return;
+    this._ensureDom();
+    const content = this._contentEl;
+
+    const showTitle =
+      this._config.show_title !== undefined
+        ? this._config.show_title !== false
+        : this._config.hide_title !== true;
+    const hideTitle = !showTitle || !this._config.title;
+    const titleHtml = hideTitle ? "" : '<h2 class="ts-title">' + tsEscape(this._config.title) + "</h2>";
+
+    if (this._error) {
+      content.innerHTML =
+        (titleHtml ? '<div class="ts-header">' + titleHtml + "</div>" : "") +
+        '<div class="ts-message error">' + tsEscape(this._error) + "</div>";
+      return;
+    }
+
+    const plan = this._currentPlan();
+    const comfortMeta = this._tempMeta(this._config.comfort_entity);
+    const ecoMeta = this._tempMeta(this._config.eco_entity);
+    const statusInfo = this._statusInfo(plan);
+    const rows = plan && !plan.error ? this._rowTimes(plan) : [];
+
+    let plansHtml = "";
+    if (this._plans.length > 1) {
+      plansHtml =
+        '<div class="ts-plans">' +
+        this._plans
+          .map((p, i) => {
+            const active = i === this._activePlanIndex;
+            const selected = i === this._selectedPlanIndex;
+            return (
+              '<button type="button" class="ts-plan-tab' + (selected ? " selected" : "") +
+              (active ? " active" : "") + '" data-action="select-plan" data-plan-index="' + i +
+              '" aria-pressed="' + selected + '">' + tsEscape(p.name) +
+              (active ? '<span class="ts-plan-badge">Aktiv</span>' : "") + "</button>"
+            );
+          })
+          .join("") +
+        "</div>";
+    }
+
+    let tempChips = "";
+    const renderChip = (cls, label, entityId, meta) => {
+      if (!entityId || meta.value === null) return "";
+      return (
+        '<span class="temp-chip ' + cls + '" title="' + label + 'temperatur (Helfer)">' +
+        '<span class="dot"></span>' + label +
+        '<button class="temp-step-btn" data-temp-step="-1" data-temp="' + cls +
+        '" aria-label="' + label + 'temperatur verringern">−</button>' +
+        '<input class="temp-input" type="number" inputmode="decimal" step="' + meta.step + '" min="' + meta.min +
+        '" max="' + meta.max + '" value="' + String(meta.value) + '" data-temp="' + cls +
+        '" aria-label="' + label + 'temperatur">' +
+        '<span class="temp-unit">' + tsEscape(meta.unit) + "</span>" +
+        '<button class="temp-step-btn" data-temp-step="1" data-temp="' + cls +
+        '" aria-label="' + label + 'temperatur erhöhen">+</button></span>'
+      );
+    };
+    tempChips += renderChip("komfort", "Komfort", this._config.comfort_entity, comfortMeta);
+    tempChips += renderChip("eco", "Eco", this._config.eco_entity, ecoMeta);
+
+    let tableHtml;
+    if (!plan) {
+      tableHtml = '<div class="ts-message error">Kein Plan konfiguriert.</div>';
+    } else if (plan.error) {
+      tableHtml = '<div class="ts-message error">' + tsEscape(plan.error) + "</div>";
+    } else if (!this._loaded && !rows.length) {
+      tableHtml = '<div class="ts-message">Lade Zeitplan …</div>';
+    } else if (!rows.length) {
+      tableHtml = '<div class="ts-message">Noch keine Heizzeiten – mit „+ Zeile“ beginnen.</div>';
+    } else {
+      let head = '<tr><th class="time-col">Zeit</th>';
+      for (const [, short] of TS_DAYS) head += "<th>" + short + "</th>";
+      head += "</tr>";
+      let body = "";
+      rows.forEach((time) => {
+        body += "<tr>";
+        body +=
+          '<td><div class="ts-time-cell">' +
+          '<button class="time-input time-btn" type="button" data-action="row-time" data-time="' + tsEscape(time) +
+          '" title="Uhrzeit ändern" aria-label="Uhrzeit ' + tsEscape(time) + ' ändern">' +
+          "<span>" + tsEscape(time) + "</span>" +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-.75 3v5.31l3.47 2.06.77-1.29-2.74-1.62V7h-1.5z"/></svg>' +
+          "</button>" +
+          '<button class="row-delete" data-action="delete" data-time="' + tsEscape(time) +
+          '" title="Zeile löschen (alle Einträge um ' + tsEscape(time) + ')" aria-label="Zeile ' + tsEscape(time) + ' löschen">✕</button>' +
+          "</div></td>";
+        for (const [key, , long] of TS_DAYS) {
+          const entry = this._entryFor(plan, key, time);
+          if (entry) {
+            const label = this._cellLabel(entry.mode);
+            const nextHint = entry.mode === "K" ? "Eco" : "+";
+            body +=
+              "<td><button class=\"mode-btn " + (entry.mode === "K" ? "cell-komfort" : "cell-eco") +
+              '" data-action="cycle" data-day="' + key + '" data-time="' + tsEscape(time) +
+              '" title="' + tsEscape(long + " " + time + " – klicken: " + nextHint) + '" aria-label="' +
+              tsEscape(long + " " + time + ": " + label + ", klicken für " + nextHint) + '">' +
+              tsEscape(label) + "</button></td>";
+          } else {
+            body +=
+              '<td><button class="cell-add" data-action="cycle" data-day="' + key +
+              '" data-time="' + tsEscape(time) + '" title="' + tsEscape(long + " " + time + " – klicken: Komfort") +
+              '" aria-label="' + tsEscape(long + " " + time + ": +, klicken für Komfort") +
+              '">+</button></td>';
+          }
+        }
+        body += "</tr>";
+      });
+      tableHtml =
+        '<div class="ts-table-wrap"><table class="ts-table"><thead>' + head +
+        "</thead><tbody>" + body + "</tbody></table></div>";
+    }
+
+    const hideAddRow =
+      this._config.show_add_row !== undefined
+        ? this._config.show_add_row === false
+        : this._config.hide_add_row === true;
+    const footer =
+      '<div class="ts-footer' + (hideAddRow ? " no-add" : "") + '">' +
+      '<div class="ts-footer-left">' +
+      (hideAddRow
+        ? ""
+        : '<button class="add-row-btn" data-action="add"' + (plan && plan.item ? "" : " disabled") + ">+ Zeile</button>") +
+      "</div>" +
+      '<div class="ts-footer-right">' +
+      '<span class="save-status' + (plan && plan.statusError ? " error" : "") + '">' +
+      tsEscape(plan ? plan.status : "") +
+      "</span>" +
+      "</div></div>";
+
+    const headerHtml =
+      hideTitle && !statusInfo.html
+        ? ""
+        : '<div class="ts-header' + (hideTitle ? " no-title" : "") + '">' +
+          titleHtml +
+          '<div class="ts-status' + (statusInfo.eco ? " eco" : "") + '">' + statusInfo.html + "</div></div>";
+
+    content.innerHTML =
+      headerHtml +
+      plansHtml +
+      (tempChips ? '<div class="ts-temps">' + tempChips + "</div>" : "") +
+      tableHtml + footer + this._renderDialog();
+
+    this._attachListeners();
+  }
+
+  _attachListeners() {
+    const root = this.shadowRoot;
+    root.querySelectorAll('[data-action="select-plan"]').forEach((btn) => {
+      btn.addEventListener("click", () => this._selectPlan(Number(btn.dataset.planIndex)));
+    });
+    root.querySelectorAll('[data-action="cycle"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._cycleCell(btn.dataset.day, btn.dataset.time);
+      });
+    });
+    root.querySelectorAll('[data-action="row-time"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._openRowTimeDialog(btn.dataset.time);
+      });
+    });
+    root.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._deleteRow(btn.dataset.time);
+      });
+    });
+    root.querySelectorAll('[data-action="add"]').forEach((btn) => {
+      btn.addEventListener("click", () => this._openNewRowDialog());
+    });
+    root.querySelectorAll('[data-action="copy-open"]').forEach((btn) => {
+      btn.addEventListener("click", () => this._openCopyDialog());
+    });
+    root.querySelectorAll('[data-action="undo-copy"]').forEach((btn) => {
+      btn.addEventListener("click", () => this._undoCopyNow());
+    });
+    root.querySelectorAll("[data-copy-source]").forEach((sel) => {
+      sel.addEventListener("change", () => this._updateCopyDialog({ source: Number(sel.value) }));
+    });
+    root.querySelectorAll("[data-copy-target]").forEach((sel) => {
+      sel.addEventListener("change", () => this._updateCopyDialog({ target: Number(sel.value) }));
+    });
+    root.querySelectorAll("[data-copy-confirm]").forEach((btn) => {
+      btn.addEventListener("click", () => this._performCopy());
+    });
+    root.querySelectorAll("[data-copy-close]").forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        if (ev.target === el) this._closeCopyDialog();
+      });
+    });
+    root.querySelectorAll("[data-dialog-hour]").forEach((btn) => {
+      btn.addEventListener("click", () => this._updateDialog({ hour: btn.dataset.dialogHour }));
+    });
+    root.querySelectorAll("[data-dialog-minute]").forEach((btn) => {
+      btn.addEventListener("click", () => this._updateDialog({ minute: btn.dataset.dialogMinute }));
+    });
+    root.querySelectorAll("[data-dialog-save]").forEach((btn) => {
+      btn.addEventListener("click", () => this._saveRowDialog());
+    });
+    root.querySelectorAll("[data-dialog-close]").forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        if (ev.target === el) this._closeDialog();
+      });
+    });
+    root.querySelectorAll(".temp-input").forEach((input) => {
+      input.addEventListener("change", () => {
+        const isComfort = input.dataset.temp === "komfort";
+        const entityId = isComfort ? this._config.comfort_entity : this._config.eco_entity;
+        const meta = this._tempMeta(entityId);
+        this._changeTemp(entityId, meta, input);
+      });
+    });
+    root.querySelectorAll(".temp-step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._stepTemp(btn.dataset.temp, Number(btn.dataset.tempStep || 0));
+      });
+    });
+  }
+}
+
+class ThermoScheduleCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._form = null;
+  }
+
+  setConfig(config) {
+    this._config = { ...config };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+    this._render();
+  }
+
+  _render() {
+    if (!this._config) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.computeLabel = (schema) => schema.label || schema.name;
+      this._form.addEventListener("value-changed", (ev) => {
+        ev.stopPropagation();
+        const value = ev.detail.value;
+        const config = { ...this._config, ...value };
+        this.dispatchEvent(
+          new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true })
+        );
+      });
+      this.shadowRoot.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.data = this._config;
+    this._form.schema = [
+      { name: "title", label: "Titel", selector: { text: {} } },
+      { name: "show_title", label: "Titel anzeigen", selector: { boolean: {} } },
+      { name: "show_add_row", label: "Zeile hinzufügen anzeigen", selector: { boolean: {} } },
+      { name: "comfort_entity", label: "Komforttemperatur (input_number)", selector: { entity: { domain: "input_number" } } },
+      { name: "eco_entity", label: "Ecotemperatur (input_number)", selector: { entity: { domain: "input_number" } } },
+      { name: "entity", label: "Einzelner Zeitplan-Helfer (schedule, Fallback ohne Pläne)", selector: { entity: { domain: "schedule" } } },
+      { name: "plans", label: "Pläne (YAML-Liste mit name, entity, optional visibility)", selector: { object: {} } },
+    ];
+  }
+}
+
+customElements.define("thermo-schedule-card", ThermoScheduleCard);
+customElements.define("thermo-schedule-card-editor", ThermoScheduleCardEditor);
+
+window.customCards = window.customCards || [];
+window.customCards.push({
+  type: "thermo-schedule-card",
+  name: "ThermoSchedule Card",
+  description: "Wochenplan für Heizzeiten (Eco/Komfort pro Tag und Uhrzeit) auf Basis eines schedule-Helfers.",
+  preview: true,
+});
