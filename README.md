@@ -1,33 +1,44 @@
 # ThermoSchedule Card
 
-Eine editierbare Wochen- und Zeitplan-Tabelle für Home Assistant: Tage als
-Spalten, Uhrzeiten als Zeilen und pro Zelle **Komfort**, **Eco** oder **+**
-(keine Änderung). Die Karte speichert ihre Pläne in nativen
-`schedule`-Helfern und unterstützt mehrere Pläne pro Karte mit
+Eine Wochen- und Zeitplan-Tabelle für Home Assistant mit **Read-only-Ansicht**
+und **Setup-Modus**: Tage als Spalten, Uhrzeiten als Zeilen und pro Zelle
+**Komfort**, **Eco** oder **+** (keine Änderung). Die Karte speichert ihre
+Pläne in nativen `schedule`-Helfern und unterstützt mehrere Pläne pro Karte mit
 HA-Sichtbarkeitsbedingungen.
 
 ## Screenshots
 
-![ThermoSchedule Card – dark theme](docs/screenshots/dark.png)
+![ThermoSchedule Card – Setup-Modus, dunkles Theme](docs/screenshots/dark.png)
 
-![ThermoSchedule Card – light theme](docs/screenshots/light.png)
+![ThermoSchedule Card – Read-only-Modus, helles Theme](docs/screenshots/light.png)
 
-![Time picker](docs/screenshots/time-picker.png)
+![Uhrzeit-Picker](docs/screenshots/time-picker.png)
 
 ## Funktionen
 
-- Tabelle mit Mo–So als Spalten und beliebigen Uhrzeiten als Zeilen
-- Zelle anklicken schaltet durch: **Komfort → Eco → +**
-- Uhrzeit-Picker (Stunden/Minutenraster) beim Klick auf die Uhrzeit oder
-  auf „+ Neue Zeit“
-- Komfort- und Ecotemperatur aus zwei `input_number`-Helfern, direkt in der
-  Karte per Stepper änderbar
+- Tabelle mit Mo–So als Spalten, beliebigen Uhrzeiten als Zeilen und gleich
+  breiten Spalten
+- **Read-only als Standard** und **Setup-Modus** über das Zahnrad oben rechts
+  (Zustand lokal im Browser gespeichert)
+- Zelle anklicken schaltet im Setup-Modus durch: **Komfort → Eco → +**
+- Uhrzeit-Picker (Stunden/Minutenraster) beim Klick auf die Uhrzeit oder auf
+  „+ Neue Zeit“
+- Komfort- und Ecotemperatur aus zwei `input_number`-Helfern: im Setup-Modus
+  per Stepper/Eingabe änderbar, im Read-only-Modus als Anzeige rechts neben
+  den Plan-Tabs
+- Statuszeile unter dem Titel („Jetzt: …“ / „nächste Änderung …“) mit getrennt
+  einstellbarer Sichtbarkeit, Bestandteilen und Ausrichtung
+- Hervorhebung von heutigem Tag, aktueller Zeitzeile und aktiver Zelle als
+  Rahmen; aktive Zelle in Modusfarbe gefüllt, nicht aktive Zellen dezent
+  abgeschwächt
+- Zellbeschriftung wählbar: Modus + Temperatur, nur Temperatur oder nur Modus
+  (Temperatur mit °C)
+- Uhrzeit-Ausrichtung im Read-only-Modus wählbar: links, mittig oder rechts
 - Mehrere `schedule`-Helfer als benannte Pläne in einer Karte
 - Aktiver Plan über `visibility`-Bedingungen im Stil der HA-Karten-
   Sichtbarkeit („Aktiv“-Badge, automatische Auswahl beim Öffnen)
 - Automatisches Speichern über die WebSocket-API (`schedule/update`)
 - Card-mod-fähig, Sections-View-tauglich, volle Breite
-- Optionen zum Ausblenden von Titel und „+ Neue Zeit“-Button
 - Automatische Sprachanpassung an `hass.language`: Deutsch, Englisch,
   Französisch, Italienisch, Spanisch (Fallback Englisch)
 
@@ -98,13 +109,13 @@ Im visuellen Editor sind die Optionen in aufklappbare Gruppen gegliedert:
 | `type` | – | `custom:thermo-schedule-card` |
 | `title` | `Heizzeiten` | Kartentitel |
 | `cell_label` | `mode_temp` | Inhalt der Zellen: `mode_temp` = Komfort/Eco + Temperatur (z. B. „Komfort 21 °C“), `temp` = nur Temperatur (z. B. „21 °C“), `mode` = nur Komfort/Eco |
-| `time_alignment` | `center` | Position der Uhrzeit in der Zeitspalte im Read-only-Modus: `left`, `center` oder `right` |
+| `time_alignment` | `center` | Position der Uhrzeit in der Zeitspalte im Read-only-Modus: `left`, `center` oder `right` (im Setup-Modus ohne Auswirkung) |
 | `show_title` | `true` | `false` blendet den Titel aus (oder `title: ""`) |
 | `show_status` | `true` | `false` blendet die gesamte Statuszeile aus |
 | `show_now` | `true` | `false` blendet „Jetzt: …“ in der Statuszeile aus |
 | `show_next_change` | `true` | `false` blendet „nächste Änderung …“ in der Statuszeile aus |
 | `status_alignment` | `left` | Ausrichtung der Statuszeile unterhalb des Titels: `left` (linksbündig) oder `right` (rechtsbündig); unabhängig vom Titel |
-| `highlight_current_day` | `true` | Zeichnet einen Rahmen um die komplette Spalte des heutigen Tages (2 px Abstand zu den Zellen) |
+| `highlight_current_day` | `true` | Zeichnet einen Rahmen um die komplette Spalte des heutigen Tages (3 px Abstand zu den Zellen, per `--ts-highlight-offset` anpassbar) |
 | `highlight_current_time` | `true` | Zeichnet einen Rahmen um die komplette Zeile des zuletzt vergangenen Zeitpunkts |
 | `highlight_current_cell` | `true` | Zeichnet einen Rahmen um die aktive Zelle (heute + aktuelle Zeit); für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
 | `highlight_inactive_cells` | `true` | Schwächt nicht aktive Zellen ab: Zellen der aktiven Spalte/Zeile dezent getönt, alle übrigen Zellen außerhalb (Klasse `.ts-muted-cell`) ebenfalls mit reduzierter Deckkraft; `false` = nur Rahmen und aktive Zelle |
@@ -151,7 +162,9 @@ Plan-Tabs in einer gemeinsamen Werkzeugleiste (`.ts-toolbar`).
 
 Standardmäßig ist die Karte **Read-only**: keine Klicks auf Zellen, keine
 Temperatur-Stepper, keine Uhrzeit-/Löschen-Buttons, leere Zellen erscheinen als
-leerer gestrichelter Rahmen.
+leerer gestrichelter Rahmen. Die Uhrzeit wird als reine Anzeige mittig (bzw.
+gemäß `time_alignment` links oder rechts) dargestellt; ein Löschen-Kreuz gibt es
+in dieser Ansicht nicht.
 
 Oben rechts befindet sich ein **Zahnrad** (`.ts-setup-gear`). Ein Klick
 schaltet den Setup-Modus um; der Zustand wird lokal im Browser (`localStorage`)
@@ -161,14 +174,16 @@ dann die Klasse `.ts-setup`, sonst `.ts-readonly`.
 
 ## Bedienung
 
-- **Zelle anklicken**: Komfort → Eco → + (tagesindividuell; `+` = keine
-  Änderung, vorheriger Modus gilt weiter).
-- **Uhrzeit im Zeilenkopf anklicken**: Uhrzeit-Picker öffnen und alle
-  Einträge dieser Zeile auf die neue Uhrzeit verschieben.
-- **„+ Neue Zeit“**: neue Zeitzeile über den Picker anlegen.
-- **✕ in der Zeile**: alle Einträge dieser Uhrzeit entfernen.
+- **Zahnrad oben rechts**: zwischen Read-only- und Setup-Modus umschalten.
+- **Zelle anklicken** (Setup-Modus): Komfort → Eco → + (tagesindividuell;
+  `+` = keine Änderung, vorheriger Modus gilt weiter).
+- **Uhrzeit im Zeilenkopf anklicken** (Setup-Modus): Uhrzeit-Picker öffnen und
+  alle Einträge dieser Zeile auf die neue Uhrzeit verschieben.
+- **„+ Neue Zeit“** (Setup-Modus): neue Zeitzeile über den Picker anlegen.
+- **✕ in der Zeile** (Setup-Modus): alle Einträge dieser Uhrzeit entfernen.
 - **Plan-Tabs**: zwischen Plänen wechseln.
-- **Temperatur-Chips**: `−`/`+` oder direkte Eingabe.
+- **Temperatur-Chips**: im Setup-Modus `−`/`+` oder direkte Eingabe, im
+  Read-only-Modus reine Anzeige.
 
 ## Card-Mod
 
@@ -200,12 +215,12 @@ Wichtige Klassen:
 
 | Bereich | Klassen |
 |---|---|
-| Karte / Kopf | `ha-card`, `.ts-card`, `.ts-header`, `.ts-title`, `.ts-status` |
+| Karte / Kopf | `ha-card`, `.ts-card`, `.ts-card.ts-setup`, `.ts-card.ts-readonly`, `.ts-card.no-header`, `.ts-header`, `.ts-title`, `.ts-status`, `.ts-status.status-right`, `.ts-setup-gear` |
 | Temperatur-Chips | `.temp-chip`, `.temp-chip.komfort`, `.temp-chip.eco`, `.temp-input`, `.temp-step-btn` |
-| Tabelle | `.ts-table-wrap`, `table.ts-table`, `.time-input`, `.time-btn`, `.row-delete` |
-| Zellen | `.mode-btn`, `.cell-komfort`, `.cell-eco`, `.cell-add` |
+| Tabelle | `.ts-table-wrap`, `table.ts-table`, `.ts-time-td`, `.ts-time-cell`, `.time-input`, `.time-label`, `.ts-time-align-left` / `.ts-time-align-center` / `.ts-time-align-right`, `.time-btn`, `.row-delete` |
+| Zellen | `.mode-btn`, `.cell-komfort`, `.cell-eco`, `.cell-add`, `.cell-empty`, `.cell-readonly` |
 | Hervorhebung | `.ts-frame`, `.ts-today` (Rahmen Tagesspalte), `.ts-now-row` (Rahmen Zeitzeile), `.ts-now-cell` (Rahmen aktive Zelle), `.ts-active-cell` (aktive Zelle gefüllt), `.ts-today-cell` / `.ts-now-row-cell` (dezent getönte Zellen in aktiver Spalte/Zeile), `.ts-muted-cell` (abgeschwächte übrige Zellen) |
-| Pläne | `.ts-plans`, `.ts-plan-tab`, `.ts-plan-tab.selected`, `.ts-plan-tab.active`, `.ts-plan-badge` |
+| Werkzeugleiste / Pläne | `.ts-toolbar`, `.ts-plans`, `.ts-temps`, `.ts-plan-tab`, `.ts-plan-tab.selected`, `.ts-plan-tab.active`, `.ts-plan-badge` |
 | Dialoge | `.ts-picker-backdrop`, `.ts-picker`, `.ts-picker-grid button`, `.ts-dialog-actions`, `.ts-dialog-btn` |
 | Fuß | `.ts-footer`, `.add-row-btn`, `.save-status` |
 
