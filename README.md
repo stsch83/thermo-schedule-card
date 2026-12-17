@@ -8,11 +8,11 @@ HA-Sichtbarkeitsbedingungen.
 
 ## Screenshots
 
-| Dark | Light |
-|---|---|
-| ![ThermoSchedule Card dark](docs/screenshots/dark.png) | ![ThermoSchedule Card light](docs/screenshots/light.png) |
+![ThermoSchedule Card – dark theme](docs/screenshots/dark.png)
 
-![Uhrzeit-Picker](docs/screenshots/time-picker.png)
+![ThermoSchedule Card – light theme](docs/screenshots/light.png)
+
+![Time picker](docs/screenshots/time-picker.png)
 
 ## Funktionen
 
