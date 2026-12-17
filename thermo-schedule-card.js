@@ -156,8 +156,8 @@ function tsFormatTemp(value) {
 const TS_STYLES = `
   :host {
     display: block; width: 100%;
-    --thermo-komfort-color: var(--state-climate-heat-color, #ff8100);
-    --thermo-eco-color: var(--state-climate-eco-color, #4caf50);
+    --thermo-komfort-color: var(--state-climate-heat-color, var(--orange-color, #ff8100));
+    --thermo-eco-color: var(--state-climate-eco-color, var(--green-color, #4caf50));
     --thermo-cell-radius: 10px;
     --thermo-font-size: 14px;
   }
@@ -256,7 +256,7 @@ const TS_STYLES = `
     position: fixed; inset: 0; z-index: 20;
     display: flex; align-items: center; justify-content: center;
     padding: 16px; box-sizing: border-box;
-    background: rgba(0, 0, 0, .5);
+    background: var(--mdc-dialog-scrim-color, rgba(0, 0, 0, .5));
   }
   .ts-picker {
     background: var(--card-background-color, var(--ha-card-background, #1c1c1e));
@@ -314,12 +314,12 @@ const TS_STYLES = `
     color: var(--primary-text-color); cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
   }
   .ts-dialog-btn.primary { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); }
-  .ts-dialog-btn.danger { color: var(--error-color, #db4437); border-color: color-mix(in srgb, var(--error-color, #db4437) 40%, transparent); }
+  .ts-dialog-btn.danger { color: var(--error-color, var(--red-color, #db4437)); border-color: color-mix(in srgb, var(--error-color, var(--red-color, #db4437)) 40%, transparent); }
   .ts-picker-foot {
     margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
     gap: 10px; font-size: 13px; color: var(--secondary-text-color);
   }
-  .ts-picker-error { color: var(--error-color, #db4437); }
+  .ts-picker-error { color: var(--error-color, var(--red-color, #db4437)); }
   .row-delete {
     border: none; background: transparent; color: var(--secondary-text-color);
     width: 26px; height: 26px; border-radius: 50%;
@@ -398,9 +398,9 @@ const TS_STYLES = `
   .add-row-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
   .add-row-btn:disabled { opacity: .45; cursor: default; }
   .save-status { font-size: 12px; color: var(--secondary-text-color); }
-  .save-status.error { color: var(--error-color, #db4437); }
+  .save-status.error { color: var(--error-color, var(--red-color, #db4437)); }
   .ts-message { padding: 6px 20px 16px; color: var(--secondary-text-color); font-size: 14px; }
-  .ts-message.error { color: var(--error-color, #db4437); }
+  .ts-message.error { color: var(--error-color, var(--red-color, #db4437)); }
 `;
 
 class ThermoScheduleCard extends HTMLElement {
