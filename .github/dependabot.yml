@@ -13,6 +13,23 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "semantic-release"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@semantic-release/changelog"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@semantic-release/commit-analyzer"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@semantic-release/exec"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@semantic-release/git"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@semantic-release/github"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@semantic-release/npm"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@semantic-release/release-notes-generator"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
