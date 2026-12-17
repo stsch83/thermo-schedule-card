@@ -31,6 +31,19 @@ HA-Sichtbarkeitsbedingungen.
 - Automatische Sprachanpassung an `hass.language`: Deutsch, Englisch,
   Französisch, Italienisch, Spanisch (Fallback Englisch)
 
+## Branching
+
+- `develop` – aktive Entwicklung (alle Änderungen und Pull Requests laufen
+  hier zusammen)
+- `release` – Prerelease-Tests; Änderungen aus `develop` werden für einen
+  Prerelease nach `release` übernommen
+- `main` – stabile Releases; erst nach sauberem Release-Test wird `release`
+  nach `main` gemerged
+
+Bei jedem Push laufen über GitHub Actions automatisch Unit-Tests,
+HACS-Validierung und ein Home-Assistant-Smoke-Test im offiziellen
+`ghcr.io/home-assistant/home-assistant:stable`-Container.
+
 ## Installation
 
 1. `thermo-schedule-card.js` nach `/config/www/thermo-schedule-card.js`
