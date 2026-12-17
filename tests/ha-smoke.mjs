@@ -270,10 +270,21 @@ const main = async () => {
   });
   console.log("Dashboard and resource created");
 
+  const resourceRes = await fetch(HA_URL + "/local/thermo-schedule-card.js?v=smoke");
+  const resourceText = await resourceRes.text();
+  console.log("Card resource:", resourceRes.status, resourceRes.headers.get("content-type"), resourceText.length, resourceText.slice(0, 60).replace(/\n/g, " "));
+  assert.ok(resourceRes.ok, "card resource not served");
+
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const pageErrors = [];
-  page.on("pageerror", (err) => pageErrors.push(err.message));
+  page.on("pageerror", (err) => {
+    console.log("PAGE ERROR:", err.message);
+    pageErrors.push(err.message);
+  });
+  page.on("console", (msg) => {
+    if (msg.type() === "error") console.log("PAGE CONSOLE ERROR:", msg.text());
+  });
 
   try {
     await page.goto(`${HA_URL}/thermo-test`, { waitUntil: "domcontentloaded" });
@@ -290,6 +301,16 @@ const main = async () => {
     // Card rendered with auto-selected active plan "Standard"
     const card = page.locator("thermo-schedule-card");
     await card.waitFor({ timeout: 60000 });
+    const debug = await page.evaluate(() => {
+      const el = document.querySelector("thermo-schedule-card");
+      return {
+        defined: !!customElements.get("thermo-schedule-card"),
+        hasShadow: !!el?.shadowRoot,
+        shadow: el?.shadowRoot ? el.shadowRoot.innerHTML.slice(0, 800) : null,
+        resources: performance.getEntriesByType("resource").map((r) => r.name).filter((n) => n.includes("thermo")),
+      };
+    });
+    console.log("Card debug:", JSON.stringify(debug));
     await page.waitForFunction(() => {
       const root = document.querySelector("thermo-schedule-card")?.shadowRoot;
       const active = root?.querySelector(".ts-plan-tab.active");
