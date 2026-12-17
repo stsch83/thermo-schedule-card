@@ -94,7 +94,7 @@ plans:
 | `type` | – | `custom:thermo-schedule-card` |
 | `title` | `Heizzeiten` | Kartentitel |
 | `show_title` | `true` | `false` blendet den Titel aus (oder `title: ""`) |
-| `show_add_row` | `true` | `false` blendet den „+ Zeile“-Button aus |
+| `show_add_row` | `true` | `false` blendet den „+ Zeile“-Button im Setup-Modus aus (im Read-only-Modus gibt es ihn ohnehin nicht) |
 | `highlight_current_day` | `true` | Zeichnet einen Rahmen um die komplette Spalte des heutigen Tages (2 px Abstand zu den Zellen) |
 | `highlight_current_time` | `true` | Zeichnet einen Rahmen um die komplette Zeile des zuletzt vergangenen Zeitpunkts |
 | `highlight_current_cell` | `true` | Zeichnet einen Rahmen um die aktive Zelle (heute + aktuelle Zeit); für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
@@ -129,6 +129,21 @@ werden:
 Aktiver Plan ist der erste Plan in der Liste, dessen Bedingungen zutreffen.
 Pläne ohne `visibility` gelten als Rückfall. Der aktive Plan wird mit einem
 „Aktiv“-Badge markiert und beim Öffnen automatisch ausgewählt.
+
+Die Temperatur-Einstellungen (Komfort/Eco) stehen rechtsbündig neben den
+Plan-Tabs in einer gemeinsamen Werkzeugleiste (`.ts-toolbar`).
+
+## Setup-Modus
+
+Standardmäßig ist die Karte **Read-only**: keine Klicks auf Zellen, keine
+Temperatur-Stepper, keine Uhrzeit-/Löschen-Buttons, leere Zellen erscheinen als
+leerer gestrichelter Rahmen.
+
+Oben rechts befindet sich ein **Zahnrad** (`.ts-setup-gear`). Ein Klick
+schaltet den Setup-Modus um; der Zustand wird lokal im Browser (`localStorage`)
+gespeichert und übersteht Reload sowie HA-Neustart. Im Setup-Modus ist die
+Karte voll editierbar und der Button „+ Zeile“ immer sichtbar. Die Karte trägt
+dann die Klasse `.ts-setup`, sonst `.ts-readonly`.
 
 ## Bedienung
 

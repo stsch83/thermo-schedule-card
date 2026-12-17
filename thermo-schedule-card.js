@@ -52,6 +52,8 @@ const TS_MESSAGES = {
     cellTitle: "{day} {time} – klicken: {next}",
     cellAria: "{day} {time}: {label}, klicken für {next}",
     addRow: "+ Zeile",
+    setupEnable: "Setup-Modus aktivieren",
+    setupDisable: "Setup-Modus beenden",
     tempHelperTitle: "{label}temperatur (Helfer)",
     tempDecrease: "{label}temperatur verringern",
     tempIncrease: "{label}temperatur erhöhen",
@@ -108,6 +110,8 @@ const TS_MESSAGES = {
     cellTitle: "{day} {time} – click: {next}",
     cellAria: "{day} {time}: {label}, click for {next}",
     addRow: "+ Row",
+    setupEnable: "Enable setup mode",
+    setupDisable: "Exit setup mode",
     tempHelperTitle: "{label} temperature (helper)",
     tempDecrease: "Decrease {label} temperature",
     tempIncrease: "Increase {label} temperature",
@@ -164,6 +168,8 @@ const TS_MESSAGES = {
     cellTitle: "{day} {time} – cliquer : {next}",
     cellAria: "{day} {time} : {label}, cliquer pour {next}",
     addRow: "+ Ligne",
+    setupEnable: "Activer le mode configuration",
+    setupDisable: "Quitter le mode configuration",
     tempHelperTitle: "Température {label} (helper)",
     tempDecrease: "Diminuer la température {label}",
     tempIncrease: "Augmenter la température {label}",
@@ -220,6 +226,8 @@ const TS_MESSAGES = {
     cellTitle: "{day} {time} – clicca: {next}",
     cellAria: "{day} {time}: {label}, clicca per {next}",
     addRow: "+ Riga",
+    setupEnable: "Attiva modalità setup",
+    setupDisable: "Esci dalla modalità setup",
     tempHelperTitle: "Temperatura {label} (helper)",
     tempDecrease: "Diminuisci temperatura {label}",
     tempIncrease: "Aumenta temperatura {label}",
@@ -276,6 +284,8 @@ const TS_MESSAGES = {
     cellTitle: "{day} {time} – clic: {next}",
     cellAria: "{day} {time}: {label}, clic para {next}",
     addRow: "+ Fila",
+    setupEnable: "Activar modo configuración",
+    setupDisable: "Salir del modo configuración",
     tempHelperTitle: "Temperatura {label} (helper)",
     tempDecrease: "Disminuir temperatura {label}",
     tempIncrease: "Aumentar temperatura {label}",
@@ -480,11 +490,39 @@ const TS_STYLES = `
     border-radius: var(--ha-card-border-radius, 16px);
   }
   .ts-card {
+    position: relative;
     font-size: var(--thermo-font-size);
   }
+  .ts-setup-gear {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 6;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+  }
+  .ts-setup-gear:hover {
+    color: var(--primary-text-color);
+    background: var(--secondary-background-color, rgba(127, 127, 127, .12));
+  }
+  .ts-setup-gear.active {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+  }
+  .ts-setup-gear svg { width: 20px; height: 20px; }
   .ts-header {
     display: flex; align-items: baseline; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap; padding: 18px 20px 6px;
+    gap: 12px; flex-wrap: wrap; padding: 18px 46px 6px 20px;
   }
   .ts-header.no-title { justify-content: flex-end; padding-top: 12px; padding-bottom: 2px; }
   .ts-title { font-size: 20px; font-weight: 600; margin: 0; }
@@ -492,6 +530,12 @@ const TS_STYLES = `
   .ts-status strong { color: var(--thermo-komfort-color); font-weight: 600; }
   .ts-status.eco strong { color: var(--thermo-eco-color); }
   .ts-temps { display: flex; gap: 10px; padding: 2px 20px 8px; flex-wrap: wrap; }
+  .ts-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px 12px; flex-wrap: wrap; padding: 4px 20px 8px;
+  }
+  .ts-toolbar .ts-plans, .ts-toolbar .ts-temps { padding: 0; }
+  .ts-toolbar .ts-temps { margin-left: auto; justify-content: flex-end; }
   .temp-chip {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 500;
@@ -606,6 +650,16 @@ const TS_STYLES = `
     font: inherit; font-size: var(--thermo-font-size); font-weight: 500;
   }
   .cell-add:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .cell-empty {
+    width: 100%; min-width: 78px; min-height: 35px; box-sizing: border-box;
+    padding: 8px 6px;
+    border: 1px dashed var(--divider-color);
+    border-radius: var(--thermo-cell-radius);
+  }
+  .cell-readonly {
+    display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; cursor: default;
+  }
   .ts-picker-backdrop {
     position: fixed; inset: 0; z-index: 20;
     display: flex; align-items: center; justify-content: center;
@@ -686,7 +740,7 @@ const TS_STYLES = `
     border-color: color-mix(in srgb, var(--thermo-eco-color) 30%, transparent);
   }
   .mode-btn:disabled { opacity: .45; cursor: default; }
-  .ts-plans { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 20px 8px; }
+  .ts-plans { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 4px 20px 8px; }
   .ts-plan-tab {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 14px; border-radius: 999px; min-height: 34px; box-sizing: border-box;
@@ -731,6 +785,7 @@ class ThermoScheduleCard extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._plans = [];
+    this._setupMode = false;
     this._selectedPlanIndex = 0;
     this._activePlanIndex = -1;
     this._autoSelectDone = false;
@@ -814,6 +869,12 @@ class ThermoScheduleCard extends HTMLElement {
       status: "",
       statusError: false,
     }));
+    this._setupMode = false;
+    try {
+      this._setupMode = localStorage.getItem(this._setupKey()) === "1";
+    } catch (_) {
+      /* localStorage unavailable */
+    }
     this._selectedPlanIndex = 0;
     this._activePlanIndex = -1;
     this._autoSelectDone = false;
@@ -1004,6 +1065,22 @@ class ThermoScheduleCard extends HTMLElement {
 
   _currentPlan() {
     return this._plans[this._selectedPlanIndex] || null;
+  }
+
+  _setupKey() {
+    const ids = (this._plans || []).map((p) => p.entity || p.name).join("|");
+    return "thermo-schedule-card:setup:" + (ids || (this._config && this._config.title) || "default");
+  }
+
+  _toggleSetupMode() {
+    this._setupMode = !this._setupMode;
+    try {
+      localStorage.setItem(this._setupKey(), this._setupMode ? "1" : "0");
+    } catch (_) {
+      /* localStorage unavailable */
+    }
+    if (!this._setupMode) this._dialog = null;
+    this._render();
   }
 
   _t(key, vars) {
@@ -1433,6 +1510,7 @@ class ThermoScheduleCard extends HTMLElement {
   }
 
   _cycleCell(dayKey, time) {
+    if (!this._setupMode) return;
     const plan = this._currentPlan();
     if (!plan || plan.error) return;
     const list = plan.entries[dayKey] || [];
@@ -1451,6 +1529,7 @@ class ThermoScheduleCard extends HTMLElement {
   }
 
   _openRowTimeDialog(time) {
+    if (!this._setupMode) return;
     const parts = time.split(":");
     this._dialog = {
       kind: "rowtime",
@@ -1463,6 +1542,7 @@ class ThermoScheduleCard extends HTMLElement {
   }
 
   _openNewRowDialog() {
+    if (!this._setupMode) return;
     const plan = this._currentPlan();
     if (!plan || plan.error) return;
     const time = this._findFreeTime(plan);
@@ -1490,6 +1570,7 @@ class ThermoScheduleCard extends HTMLElement {
   }
 
   _saveRowDialog() {
+    if (!this._setupMode) return;
     const d = this._dialog;
     const plan = this._currentPlan();
     if (!d || !plan) return;
@@ -1540,6 +1621,7 @@ class ThermoScheduleCard extends HTMLElement {
   }
 
   _deleteRow(time) {
+    if (!this._setupMode) return;
     const plan = this._currentPlan();
     if (!plan) return;
     plan.extraTimes.delete(time);
@@ -1653,9 +1735,21 @@ class ThermoScheduleCard extends HTMLElement {
         : this._config.hide_title !== true;
     const hideTitle = !showTitle;
     const titleHtml = hideTitle ? "" : '<h2 class="ts-title">' + tsEscape(this._config.title || this._t("defaultTitle")) + "</h2>";
+    const setup = this._setupMode === true;
+    const cardEl = this.shadowRoot.querySelector(".ts-card");
+    if (cardEl) {
+      cardEl.classList.toggle("ts-setup", setup);
+      cardEl.classList.toggle("ts-readonly", !setup);
+    }
+    const gearLabel = setup ? this._t("setupDisable") : this._t("setupEnable");
+    const gearHtml =
+      '<button type="button" class="ts-setup-gear' + (setup ? " active" : "") +
+      '" data-action="toggle-setup" title="' + tsEscape(gearLabel) + '" aria-label="' + tsEscape(gearLabel) +
+      '" aria-pressed="' + setup + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15.5A3.5 3.5 0 0 1 8.5 12A3.5 3.5 0 0 1 12 8.5A3.5 3.5 0 0 1 15.5 12A3.5 3.5 0 0 1 12 15.5M19.43 12.97C19.47 12.65 19.5 12.33 19.5 12C19.5 11.67 19.47 11.34 19.43 11L21.54 9.37C21.73 9.22 21.78 8.95 21.66 8.73L19.66 5.27C19.54 5.05 19.27 4.96 19.05 5.05L16.56 6.05C16.04 5.66 15.5 5.32 14.87 5.07L14.5 2.42C14.46 2.18 14.25 2 14 2H10C9.75 2 9.54 2.18 9.5 2.42L9.13 5.07C8.5 5.32 7.96 5.66 7.44 6.05L4.95 5.05C4.73 4.96 4.46 5.05 4.34 5.27L2.34 8.73C2.21 8.95 2.27 9.22 2.46 9.37L4.57 11C4.53 11.34 4.5 11.67 4.5 12C4.5 12.33 4.53 12.65 4.57 12.97L2.46 14.63C2.27 14.78 2.21 15.05 2.34 15.27L4.34 18.73C4.46 18.95 4.73 19.03 4.95 18.95L7.44 17.94C7.96 18.34 8.5 18.68 9.13 18.93L9.5 21.58C9.54 21.82 9.75 22 10 22H14C14.25 22 14.46 21.82 14.5 21.58L14.87 18.93C15.5 18.67 16.04 18.34 16.56 17.94L19.05 18.95C19.27 19.03 19.54 18.95 19.66 18.73L21.66 15.27C21.78 15.05 21.73 14.78 21.54 14.63L19.43 12.97Z"/></svg></button>';
 
     if (this._error) {
       content.innerHTML =
+        gearHtml +
         (titleHtml ? '<div class="ts-header">' + titleHtml + "</div>" : "") +
         '<div class="ts-message error">' + tsEscape(this._error) + "</div>";
       return;
@@ -1702,8 +1796,16 @@ class ThermoScheduleCard extends HTMLElement {
     let tempChips = "";
     const renderChip = (cls, label, entityId, meta) => {
       if (!entityId || meta.value === null) return "";
+      const title = tsEscape(this._t("tempHelperTitle", { label }));
+      if (!setup) {
+        return (
+          '<span class="temp-chip temp-readonly ' + cls + '" title="' + title + '">' +
+          '<span class="dot"></span>' + tsEscape(label) + " " +
+          tsEscape(tsFormatTemp(meta.value)) + " " + tsEscape(meta.unit) + "</span>"
+        );
+      }
       return (
-        '<span class="temp-chip ' + cls + '" title="' + tsEscape(this._t("tempHelperTitle", { label })) + '">' +
+        '<span class="temp-chip ' + cls + '" title="' + title + '">' +
         '<span class="dot"></span>' + tsEscape(label) +
         '<button class="temp-step-btn" data-temp-step="-1" data-temp="' + cls +
         '" aria-label="' + tsEscape(this._t("tempDecrease", { label })) + '">−</button>' +
@@ -1736,16 +1838,18 @@ class ThermoScheduleCard extends HTMLElement {
       let body = "";
       rows.forEach((time) => {
         body += "<tr>";
+        const timeCell = setup
+          ? '<button class="time-input time-btn" type="button" data-action="row-time" data-time="' + tsEscape(time) +
+            '" title="' + tsEscape(this._t("changeTime")) + '" aria-label="' + tsEscape(this._t("changeTimeAria", { time })) + '">' +
+            "<span>" + tsEscape(time) + "</span>" +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-.75 3v5.31l3.47 2.06.77-1.29-2.74-1.62V7h-1.5z"/></svg>' +
+            "</button>" +
+            '<button class="row-delete" data-action="delete" data-time="' + tsEscape(time) +
+            '" title="' + tsEscape(this._t("deleteRowTitle", { time })) + '" aria-label="' + tsEscape(this._t("deleteRowAria", { time })) + '">✕</button>'
+          : '<span class="time-input time-label">' + tsEscape(time) + "</span>";
         body +=
           '<td class="ts-time-td" data-time="' + tsEscape(time) + '"><div class="ts-time-cell">' +
-          '<button class="time-input time-btn" type="button" data-action="row-time" data-time="' + tsEscape(time) +
-          '" title="' + tsEscape(this._t("changeTime")) + '" aria-label="' + tsEscape(this._t("changeTimeAria", { time })) + '">' +
-          "<span>" + tsEscape(time) + "</span>" +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-.75 3v5.31l3.47 2.06.77-1.29-2.74-1.62V7h-1.5z"/></svg>' +
-          "</button>" +
-          '<button class="row-delete" data-action="delete" data-time="' + tsEscape(time) +
-          '" title="' + tsEscape(this._t("deleteRowTitle", { time })) + '" aria-label="' + tsEscape(this._t("deleteRowAria", { time })) + '">✕</button>' +
-          "</div></td>";
+          timeCell + "</div></td>";
         for (const [key, , long] of this._days()) {
           const entry = this._entryFor(plan, key, time);
           const isActiveCell =
@@ -1764,19 +1868,28 @@ class ThermoScheduleCard extends HTMLElement {
             ' data-day="' + key + '" data-time="' + tsEscape(time) + '"';
           if (entry) {
             const label = this._cellLabel(entry.mode);
-            const nextHint = entry.mode === "K" ? this._t("eco") : "+";
-            body +=
-              "<td" + tdAttrs + "><button class=\"mode-btn " + (entry.mode === "K" ? "cell-komfort" : "cell-eco") +
-              '" data-action="cycle" data-day="' + key + '" data-time="' + tsEscape(time) +
-              '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: nextHint })) + '" aria-label="' +
-              tsEscape(this._t("cellAria", { day: long, time, label, next: nextHint })) + '">' +
-              tsEscape(label) + "</button></td>";
-          } else {
+            const modeClass = entry.mode === "K" ? "cell-komfort" : "cell-eco";
+            if (setup) {
+              const nextHint = entry.mode === "K" ? this._t("eco") : "+";
+              body +=
+                "<td" + tdAttrs + "><button class=\"mode-btn " + modeClass +
+                '" data-action="cycle" data-day="' + key + '" data-time="' + tsEscape(time) +
+                '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: nextHint })) + '" aria-label="' +
+                tsEscape(this._t("cellAria", { day: long, time, label, next: nextHint })) + '">' +
+                tsEscape(label) + "</button></td>";
+            } else {
+              body +=
+                "<td" + tdAttrs + '><span class="mode-btn ' + modeClass + ' cell-readonly">' +
+                tsEscape(label) + "</span></td>";
+            }
+          } else if (setup) {
             body +=
               "<td" + tdAttrs + '><button class="cell-add" data-action="cycle" data-day="' + key +
               '" data-time="' + tsEscape(time) + '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: this._t("comfort") })) +
               '" aria-label="' + tsEscape(this._t("cellAria", { day: long, time, label: "+", next: this._t("comfort") })) +
               '">+</button></td>';
+          } else {
+            body += "<td" + tdAttrs + '><div class="cell-empty" aria-hidden="true"></div></td>';
           }
         }
         body += "</tr>";
@@ -1790,22 +1903,17 @@ class ThermoScheduleCard extends HTMLElement {
         "</thead><tbody>" + body + "</tbody></table></div></div>";
     }
 
-    const hideAddRow =
-      this._config.show_add_row !== undefined
-        ? this._config.show_add_row === false
-        : this._config.hide_add_row === true;
-    const footer =
-      '<div class="ts-footer' + (hideAddRow ? " no-add" : "") + '">' +
-      '<div class="ts-footer-left">' +
-      (hideAddRow
-        ? ""
-        : '<button class="add-row-btn" data-action="add"' + (plan && plan.item ? "" : " disabled") + ">" + tsEscape(this._t("addRow")) + "</button>") +
-      "</div>" +
-      '<div class="ts-footer-right">' +
-      '<span class="save-status' + (plan && plan.statusError ? " error" : "") + '">' +
-      tsEscape(plan ? plan.status : "") +
-      "</span>" +
-      "</div></div>";
+    const footer = setup
+      ? '<div class="ts-footer">' +
+        '<div class="ts-footer-left">' +
+        '<button class="add-row-btn" data-action="add"' + (plan && plan.item ? "" : " disabled") + ">" + tsEscape(this._t("addRow")) + "</button>" +
+        "</div>" +
+        '<div class="ts-footer-right">' +
+        '<span class="save-status' + (plan && plan.statusError ? " error" : "") + '">' +
+        tsEscape(plan ? plan.status : "") +
+        "</span>" +
+        "</div></div>"
+      : "";
 
     const headerHtml =
       hideTitle && !statusInfo.html
@@ -1814,11 +1922,17 @@ class ThermoScheduleCard extends HTMLElement {
           titleHtml +
           '<div class="ts-status' + (statusInfo.eco ? " eco" : "") + '">' + statusInfo.html + "</div></div>";
 
+    const tempsHtml = tempChips ? '<div class="ts-temps">' + tempChips + "</div>" : "";
+    const toolbarHtml =
+      plansHtml || tempsHtml
+        ? '<div class="ts-toolbar">' + plansHtml + tempsHtml + "</div>"
+        : "";
+
     content.innerHTML =
+      gearHtml +
       headerHtml +
-      plansHtml +
-      (tempChips ? '<div class="ts-temps">' + tempChips + "</div>" : "") +
-      tableHtml + footer + this._renderDialog();
+      toolbarHtml +
+      tableHtml + footer + (setup ? this._renderDialog() : "");
 
     this._attachListeners();
     this._setupFrameObserver();
@@ -1827,6 +1941,9 @@ class ThermoScheduleCard extends HTMLElement {
 
   _attachListeners() {
     const root = this.shadowRoot;
+    root.querySelectorAll('[data-action="toggle-setup"]').forEach((btn) => {
+      btn.addEventListener("click", () => this._toggleSetupMode());
+    });
     root.querySelectorAll('[data-action="select-plan"]').forEach((btn) => {
       btn.addEventListener("click", () => this._selectPlan(Number(btn.dataset.planIndex)));
     });
