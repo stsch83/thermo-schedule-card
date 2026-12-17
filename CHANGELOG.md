@@ -1,3 +1,23 @@
+## [1.3.0](https://github.com/stsch83/thermo-schedule-card/compare/v1.2.0...v1.3.0) (2026-12-17)
+
+### Features
+
+* add highlight frames and muted inactive cells ([a7e9b36](https://github.com/stsch83/thermo-schedule-card/commit/a7e9b366724686a1c149318c5b9e5616a97b4941))
+* add setup mode and move temperature controls next to plan tabs ([143f9ce](https://github.com/stsch83/thermo-schedule-card/commit/143f9ceb2a7282880f271a0b34c5f1aafbe775ee))
+* configure status line, editor sections and cell labels ([08ea040](https://github.com/stsch83/thermo-schedule-card/commit/08ea04031be9d7101ff62e96bcc8c55185b96432))
+
+### Bug Fixes
+
+* **ci:** toggle setup mode in HA smoke test ([658b884](https://github.com/stsch83/thermo-schedule-card/commit/658b884269c491f7cb16aa395c8bf9d8e5117b50))
+
+### Documentation
+
+* update README and refresh screenshots ([47239d1](https://github.com/stsch83/thermo-schedule-card/commit/47239d1a0d74890f4edd77d8227415b01bc561f3))
+
+### Styles
+
+* polish layout, controls and highlight positioning ([9b9cd21](https://github.com/stsch83/thermo-schedule-card/commit/9b9cd2148fe3de6b9e3c2d7e22a172700ef44fca))
+
 ## [1.2.0](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.11...v1.2.0) (2026-12-17)
 
 ### Features
