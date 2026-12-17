@@ -44,6 +44,31 @@ Bei jedem Push laufen über GitHub Actions automatisch Unit-Tests,
 HACS-Validierung und ein Home-Assistant-Smoke-Test im offiziellen
 `ghcr.io/home-assistant/home-assistant:stable`-Container.
 
+### Automatische Releases
+
+Pushes auf `release` erzeugen automatisch Prereleases (`vX.Y.Z-rc.N`),
+Pushes auf `main` stabile Releases. [semantic-release](https://semantic-release.gitbook.io/)
+aktualisiert dabei `package.json`, `CHANGELOG.md` und die Resource-Version
+in dieser README, erstellt den Git-Tag sowie das GitHub Release.
+
+Die Version wird aus den Commit-Nachrichten nach **Conventional Commits**
+abgeleitet (nicht erzwungen, aber empfohlen):
+
+```text
+<typ>(optionaler Bereich): <Beschreibung>
+```
+
+| Typ | Beispiel | Version |
+|---|---|---|
+| `feat` | `feat: add visibility conditions for plans` | Minor |
+| `fix` | `fix: save row time correctly` | Patch |
+| `perf` | `perf: faster schedule parsing` | Patch |
+| `docs`, `chore`, `refactor`, `test`, `ci`, `build`, `style` | `docs: update card-mod examples` | Patch |
+| Breaking Change (`feat!: …` oder Footer `BREAKING CHANGE: …`) | `feat!: rename config options` | Major |
+
+Jeder andere Commit wird ebenfalls als Patch behandelt, sodass jeder
+Push auf `main` ein neues Release erzeugt.
+
 ## Installation
 
 1. `thermo-schedule-card.js` nach `/config/www/thermo-schedule-card.js`
