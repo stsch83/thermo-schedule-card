@@ -28,13 +28,15 @@ HA-Sichtbarkeitsbedingungen.
 - Automatisches Speichern über die WebSocket-API (`schedule/update`)
 - Card-mod-fähig, Sections-View-tauglich, volle Breite
 - Optionen zum Ausblenden von Titel und „+ Zeile“-Button
+- Automatische Sprachanpassung an `hass.language`: Deutsch, Englisch,
+  Französisch, Italienisch, Spanisch (Fallback Englisch)
 
 ## Installation
 
 1. `thermo-schedule-card.js` nach `/config/www/thermo-schedule-card.js`
    kopieren.
 2. Unter **Einstellungen → Dashboards → Ressourcen** hinzufügen:
-   URL `/local/thermo-schedule-card.js?v=1.0.1`, Typ **JavaScript-Modul**.
+   URL `/local/thermo-schedule-card.js?v=1.1.0`, Typ **JavaScript-Modul**.
 3. Dashboard neu laden und die Karte hinzufügen.
 
 In YAML-Mode entsprechend unter `lovelace: resources:` eintragen.

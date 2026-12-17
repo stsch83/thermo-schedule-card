@@ -20,6 +20,287 @@ const TS_DAYS = [
   ["sunday", "So", "Sonntag"],
 ];
 
+const TS_MESSAGES = {
+  de: {
+    days: {
+      monday: ["Mo", "Montag"], tuesday: ["Di", "Dienstag"], wednesday: ["Mi", "Mittwoch"],
+      thursday: ["Do", "Donnerstag"], friday: ["Fr", "Freitag"], saturday: ["Sa", "Samstag"], sunday: ["So", "Sonntag"],
+    },
+    defaultTitle: "Heizzeiten",
+    defaultPlan: "Standard",
+    loading: "Lade …",
+    loadingSchedule: "Lade Zeitplan …",
+    saving: "Speichert …",
+    saved: "Gespeichert ✓",
+    errorPrefix: "Fehler: {err}",
+    loadFailed: "Laden fehlgeschlagen: {err}",
+    scheduleNotFound: "Zeitplan-Helfer „{entity}“ nicht gefunden. Nur gespeicherte schedule-Helfer werden unterstützt.",
+    scheduleRemoved: "Zeitplan-Helfer „{entity}“ wurde entfernt.",
+    emptySchedule: "Noch keine Heizzeiten – mit „+ Zeile“ beginnen.",
+    noPlan: "Kein Plan konfiguriert.",
+    comfort: "Komfort",
+    eco: "Eco",
+    now: "Jetzt: {mode}",
+    nextChange: " · nächste Änderung {time}",
+    status: "Status: {state}",
+    active: "Aktiv",
+    time: "Zeit",
+    changeTime: "Uhrzeit ändern",
+    changeTimeAria: "Uhrzeit {time} ändern",
+    deleteRowTitle: "Zeile löschen (alle Einträge um {time})",
+    deleteRowAria: "Zeile {time} löschen",
+    cellTitle: "{day} {time} – klicken: {next}",
+    cellAria: "{day} {time}: {label}, klicken für {next}",
+    addRow: "+ Zeile",
+    tempHelperTitle: "{label}temperatur (Helfer)",
+    tempDecrease: "{label}temperatur verringern",
+    tempIncrease: "{label}temperatur erhöhen",
+    tempInputAria: "{label}temperatur",
+    hour: "Stunde",
+    minute: "Minute",
+    newRow: "Neue Zeile",
+    selection: "Auswahl: {time}",
+    close: "Schließen",
+    cancel: "Abbrechen",
+    save: "Speichern",
+    rowExists: "Zeile {time} existiert bereits.",
+    dayHasEntry: "{day} hat um {time} bereits einen Eintrag.",
+    editorTitle: "Titel",
+    editorShowTitle: "Titel anzeigen",
+    editorShowAddRow: "Zeile hinzufügen anzeigen",
+    editorComfortEntity: "Komforttemperatur (input_number)",
+    editorEcoEntity: "Ecotemperatur (input_number)",
+    editorEntity: "Einzelner Zeitplan-Helfer (schedule, Fallback ohne Pläne)",
+    editorPlans: "Pläne (YAML-Liste mit name, entity, optional visibility)",
+  },
+  en: {
+    days: {
+      monday: ["Mon", "Monday"], tuesday: ["Tue", "Tuesday"], wednesday: ["Wed", "Wednesday"],
+      thursday: ["Thu", "Thursday"], friday: ["Fri", "Friday"], saturday: ["Sat", "Saturday"], sunday: ["Sun", "Sunday"],
+    },
+    defaultTitle: "Heating schedule",
+    defaultPlan: "Standard",
+    loading: "Loading …",
+    loadingSchedule: "Loading schedule …",
+    saving: "Saving …",
+    saved: "Saved ✓",
+    errorPrefix: "Error: {err}",
+    loadFailed: "Loading failed: {err}",
+    scheduleNotFound: "Schedule helper “{entity}” not found. Only stored schedule helpers are supported.",
+    scheduleRemoved: "Schedule helper “{entity}” was removed.",
+    emptySchedule: "No heating times yet – start with “+ Row”.",
+    noPlan: "No plan configured.",
+    comfort: "Comfort",
+    eco: "Eco",
+    now: "Now: {mode}",
+    nextChange: " · next change {time}",
+    status: "Status: {state}",
+    active: "Active",
+    time: "Time",
+    changeTime: "Change time",
+    changeTimeAria: "Change time {time}",
+    deleteRowTitle: "Delete row (all entries at {time})",
+    deleteRowAria: "Delete row {time}",
+    cellTitle: "{day} {time} – click: {next}",
+    cellAria: "{day} {time}: {label}, click for {next}",
+    addRow: "+ Row",
+    tempHelperTitle: "{label} temperature (helper)",
+    tempDecrease: "Decrease {label} temperature",
+    tempIncrease: "Increase {label} temperature",
+    tempInputAria: "{label} temperature",
+    hour: "Hour",
+    minute: "Minute",
+    newRow: "New row",
+    selection: "Selection: {time}",
+    close: "Close",
+    cancel: "Cancel",
+    save: "Save",
+    rowExists: "Row {time} already exists.",
+    dayHasEntry: "{day} already has an entry at {time}.",
+    editorTitle: "Title",
+    editorShowTitle: "Show title",
+    editorShowAddRow: "Show add row button",
+    editorComfortEntity: "Comfort temperature (input_number)",
+    editorEcoEntity: "Eco temperature (input_number)",
+    editorEntity: "Single schedule helper (schedule, fallback without plans)",
+    editorPlans: "Plans (YAML list with name, entity, optional visibility)",
+  },
+  fr: {
+    days: {
+      monday: ["Lun", "Lundi"], tuesday: ["Mar", "Mardi"], wednesday: ["Mer", "Mercredi"],
+      thursday: ["Jeu", "Jeudi"], friday: ["Ven", "Vendredi"], saturday: ["Sam", "Samedi"], sunday: ["Dim", "Dimanche"],
+    },
+    defaultTitle: "Programme de chauffage",
+    defaultPlan: "Standard",
+    loading: "Chargement …",
+    loadingSchedule: "Chargement du planning …",
+    saving: "Enregistrement …",
+    saved: "Enregistré ✓",
+    errorPrefix: "Erreur : {err}",
+    loadFailed: "Échec du chargement : {err}",
+    scheduleNotFound: "Assistant de planning « {entity} » introuvable. Seuls les assistants schedule enregistrés sont pris en charge.",
+    scheduleRemoved: "L’assistant de planning « {entity} » a été supprimé.",
+    emptySchedule: "Aucun horaire de chauffage – commencez par « + Ligne ».",
+    noPlan: "Aucun plan configuré.",
+    comfort: "Confort",
+    eco: "Éco",
+    now: "Maintenant : {mode}",
+    nextChange: " · prochain changement {time}",
+    status: "État : {state}",
+    active: "Actif",
+    time: "Heure",
+    changeTime: "Modifier l’heure",
+    changeTimeAria: "Modifier l’heure {time}",
+    deleteRowTitle: "Supprimer la ligne (toutes les entrées à {time})",
+    deleteRowAria: "Supprimer la ligne {time}",
+    cellTitle: "{day} {time} – cliquer : {next}",
+    cellAria: "{day} {time} : {label}, cliquer pour {next}",
+    addRow: "+ Ligne",
+    tempHelperTitle: "Température {label} (helper)",
+    tempDecrease: "Diminuer la température {label}",
+    tempIncrease: "Augmenter la température {label}",
+    tempInputAria: "Température {label}",
+    hour: "Heure",
+    minute: "Minute",
+    newRow: "Nouvelle ligne",
+    selection: "Sélection : {time}",
+    close: "Fermer",
+    cancel: "Annuler",
+    save: "Enregistrer",
+    rowExists: "La ligne {time} existe déjà.",
+    dayHasEntry: "{day} a déjà une entrée à {time}.",
+    editorTitle: "Titre",
+    editorShowTitle: "Afficher le titre",
+    editorShowAddRow: "Afficher le bouton d’ajout de ligne",
+    editorComfortEntity: "Température de confort (input_number)",
+    editorEcoEntity: "Température éco (input_number)",
+    editorEntity: "Assistant de planning unique (schedule, secours sans plans)",
+    editorPlans: "Plans (liste YAML avec name, entity, visibility facultative)",
+  },
+  it: {
+    days: {
+      monday: ["Lun", "Lunedì"], tuesday: ["Mar", "Martedì"], wednesday: ["Mer", "Mercoledì"],
+      thursday: ["Gio", "Giovedì"], friday: ["Ven", "Venerdì"], saturday: ["Sab", "Sabato"], sunday: ["Dom", "Domenica"],
+    },
+    defaultTitle: "Orario di riscaldamento",
+    defaultPlan: "Standard",
+    loading: "Caricamento …",
+    loadingSchedule: "Caricamento pianificazione …",
+    saving: "Salvataggio …",
+    saved: "Salvato ✓",
+    errorPrefix: "Errore: {err}",
+    loadFailed: "Caricamento non riuscito: {err}",
+    scheduleNotFound: "Helper di pianificazione «{entity}» non trovato. Sono supportati solo gli helper schedule salvati.",
+    scheduleRemoved: "L’helper di pianificazione «{entity}» è stato rimosso.",
+    emptySchedule: "Nessun orario di riscaldamento – inizia con «+ Riga».",
+    noPlan: "Nessun piano configurato.",
+    comfort: "Comfort",
+    eco: "Eco",
+    now: "Ora: {mode}",
+    nextChange: " · prossimo cambio {time}",
+    status: "Stato: {state}",
+    active: "Attivo",
+    time: "Ora",
+    changeTime: "Modifica orario",
+    changeTimeAria: "Modifica orario {time}",
+    deleteRowTitle: "Elimina riga (tutte le voci alle {time})",
+    deleteRowAria: "Elimina riga {time}",
+    cellTitle: "{day} {time} – clicca: {next}",
+    cellAria: "{day} {time}: {label}, clicca per {next}",
+    addRow: "+ Riga",
+    tempHelperTitle: "Temperatura {label} (helper)",
+    tempDecrease: "Diminuisci temperatura {label}",
+    tempIncrease: "Aumenta temperatura {label}",
+    tempInputAria: "Temperatura {label}",
+    hour: "Ora",
+    minute: "Minuto",
+    newRow: "Nuova riga",
+    selection: "Selezione: {time}",
+    close: "Chiudi",
+    cancel: "Annulla",
+    save: "Salva",
+    rowExists: "La riga {time} esiste già.",
+    dayHasEntry: "{day} ha già una voce alle {time}.",
+    editorTitle: "Titolo",
+    editorShowTitle: "Mostra titolo",
+    editorShowAddRow: "Mostra pulsante aggiungi riga",
+    editorComfortEntity: "Temperatura comfort (input_number)",
+    editorEcoEntity: "Temperatura eco (input_number)",
+    editorEntity: "Singolo helper di pianificazione (schedule, fallback senza piani)",
+    editorPlans: "Piani (elenco YAML con name, entity, visibility facoltativa)",
+  },
+  es: {
+    days: {
+      monday: ["Lun", "Lunes"], tuesday: ["Mar", "Martes"], wednesday: ["Mié", "Miércoles"],
+      thursday: ["Jue", "Jueves"], friday: ["Vie", "Viernes"], saturday: ["Sáb", "Sábado"], sunday: ["Dom", "Domingo"],
+    },
+    defaultTitle: "Horario de calefacción",
+    defaultPlan: "Estándar",
+    loading: "Cargando …",
+    loadingSchedule: "Cargando horario …",
+    saving: "Guardando …",
+    saved: "Guardado ✓",
+    errorPrefix: "Error: {err}",
+    loadFailed: "Error al cargar: {err}",
+    scheduleNotFound: "No se encontró el helper de horario «{entity}». Solo se admiten helpers schedule almacenados.",
+    scheduleRemoved: "El helper de horario «{entity}» se eliminó.",
+    emptySchedule: "Aún no hay horarios de calefacción: empieza con «+ Fila».",
+    noPlan: "No hay ningún plan configurado.",
+    comfort: "Confort",
+    eco: "Eco",
+    now: "Ahora: {mode}",
+    nextChange: " · próximo cambio {time}",
+    status: "Estado: {state}",
+    active: "Activo",
+    time: "Hora",
+    changeTime: "Cambiar hora",
+    changeTimeAria: "Cambiar hora {time}",
+    deleteRowTitle: "Eliminar fila (todas las entradas a las {time})",
+    deleteRowAria: "Eliminar fila {time}",
+    cellTitle: "{day} {time} – clic: {next}",
+    cellAria: "{day} {time}: {label}, clic para {next}",
+    addRow: "+ Fila",
+    tempHelperTitle: "Temperatura {label} (helper)",
+    tempDecrease: "Disminuir temperatura {label}",
+    tempIncrease: "Aumentar temperatura {label}",
+    tempInputAria: "Temperatura {label}",
+    hour: "Hora",
+    minute: "Minuto",
+    newRow: "Nueva fila",
+    selection: "Selección: {time}",
+    close: "Cerrar",
+    cancel: "Cancelar",
+    save: "Guardar",
+    rowExists: "La fila {time} ya existe.",
+    dayHasEntry: "{day} ya tiene una entrada a las {time}.",
+    editorTitle: "Título",
+    editorShowTitle: "Mostrar título",
+    editorShowAddRow: "Mostrar botón añadir fila",
+    editorComfortEntity: "Temperatura de confort (input_number)",
+    editorEcoEntity: "Temperatura eco (input_number)",
+    editorEntity: "Helper de horario único (schedule, alternativa sin planes)",
+    editorPlans: "Planes (lista YAML con name, entity, visibility opcional)",
+  },
+};
+
+function tsLang(hass) {
+  const raw = String(hass?.language || hass?.locale?.language || "en").toLowerCase();
+  const lang = raw.split(/[-_]/)[0];
+  return TS_MESSAGES[lang] ? lang : "en";
+}
+
+function tsTranslate(hassOrLang, key, vars) {
+  const lang = typeof hassOrLang === "string" ? hassOrLang : tsLang(hassOrLang);
+  const dict = TS_MESSAGES[lang] || TS_MESSAGES.en;
+  let str = dict[key] !== undefined ? dict[key] : TS_MESSAGES.en[key] !== undefined ? TS_MESSAGES.en[key] : key;
+  if (vars) {
+    for (const [name, value] of Object.entries(vars)) {
+      str = str.replaceAll("{" + name + "}", String(value));
+    }
+  }
+  return str;
+}
+
 function tsMinutes(time) {
   if (!time || typeof time !== "string") return 0;
   const parts = time.split(":");
@@ -415,8 +696,6 @@ class ThermoScheduleCard extends HTMLElement {
     this._error = null;
     this._lastSig = null;
     this._dialog = null;
-    this._copyDialog = null;
-    this._undoCopy = null;
     this._subscribedPlanIds = new Set();
     this._resizeHandler = () => this._triggerVisibilityRefresh();
   }
@@ -452,12 +731,13 @@ class ThermoScheduleCard extends HTMLElement {
       Array.isArray(config?.plans) && config.plans.length
         ? config.plans
         : config?.entity
-          ? [{ name: config.plan_name || "Standard", entity: config.entity }]
+          ? [{ name: config.plan_name || tsTranslate(this._hass, "defaultPlan"), entity: config.entity }]
           : [];
     if (!planConfigs.length) {
       throw new Error("Bitte 'plans' oder einen schedule-Helfer als 'entity' angeben.");
     }
-    this._config = { title: "Heizzeiten", ...config };
+    this._config = { ...config };
+    if (this._config.title === undefined) this._config.title = null;
     if (this._config.show_title === undefined) {
       this._config.show_title = this._config.hide_title !== true;
     }
@@ -491,8 +771,6 @@ class ThermoScheduleCard extends HTMLElement {
     this._initializing = false;
     this._lastSig = null;
     this._dialog = null;
-    this._copyDialog = null;
-    this._undoCopy = null;
     this._subscribedPlanIds = new Set();
     this._hasTemplateConditions = this._plans.some((p) => this._conditionsHaveTemplate(p.visibility));
     if (this._hass) {
@@ -546,6 +824,16 @@ class ThermoScheduleCard extends HTMLElement {
     return this._plans[this._selectedPlanIndex] || null;
   }
 
+  _t(key, vars) {
+    return tsTranslate(this._hass, key, vars);
+  }
+
+  _days() {
+    const lang = tsLang(this._hass);
+    const days = (TS_MESSAGES[lang] || TS_MESSAGES.en).days;
+    return TS_DAYS.map(([key]) => [key, days[key][0], days[key][1]]);
+  }
+
   _conditionsHaveTemplate(conditions) {
     for (const c of conditions || []) {
       if (!c) continue;
@@ -578,6 +866,7 @@ class ThermoScheduleCard extends HTMLElement {
       return st ? st.state + "|" + (st.attributes?.next_event || "") : "missing";
     });
     if (this._hass.user?.id) parts.push("user:" + this._hass.user.id);
+    parts.push("lang:" + tsLang(this._hass));
     return parts.join(";");
   }
 
@@ -585,7 +874,7 @@ class ThermoScheduleCard extends HTMLElement {
     if (this._initializing || this._loaded) return;
     this._initializing = true;
     for (const plan of this._plans) {
-      plan.status = "Lade …";
+      plan.status = this._t("loading");
       plan.statusError = false;
     }
     this._render();
@@ -598,7 +887,7 @@ class ThermoScheduleCard extends HTMLElement {
       this._error = null;
       this._loaded = true;
     } catch (err) {
-      this._error = "Laden fehlgeschlagen: " + (err?.message || err);
+      this._error = this._t("loadFailed", { err: err?.message || err });
       this._loaded = true;
     }
     this._initializing = false;
@@ -619,8 +908,7 @@ class ThermoScheduleCard extends HTMLElement {
       null;
     plan.item = item;
     if (!item) {
-      plan.error =
-        "Zeitplan-Helfer „" + (entityId || "–") + "“ nicht gefunden. Nur gespeicherte schedule-Helfer werden unterstützt.";
+      plan.error = this._t("scheduleNotFound", { entity: entityId || "–" });
       plan.entries = tsEmptyEntries();
     } else {
       plan.error = null;
@@ -659,7 +947,7 @@ class ThermoScheduleCard extends HTMLElement {
         if (change.change_type === "removed") {
           plan.item = null;
           plan.entries = tsEmptyEntries();
-          plan.error = "Zeitplan-Helfer „" + plan.entity + "“ wurde entfernt.";
+          plan.error = this._t("scheduleRemoved", { entity: plan.entity });
           changed = true;
         } else {
           plan.item = item;
@@ -844,9 +1132,9 @@ class ThermoScheduleCard extends HTMLElement {
     const comfort = this._tempMeta(this._config.comfort_entity).value;
     const eco = this._tempMeta(this._config.eco_entity).value;
     if (mode === "K") {
-      return comfort === null ? "Komfort" : "Komfort " + tsFormatTemp(comfort) + "°";
+      return comfort === null ? this._t("comfort") : this._t("comfort") + " " + tsFormatTemp(comfort) + "°";
     }
-    return eco === null ? "Eco" : "Eco " + tsFormatTemp(eco) + "°";
+    return eco === null ? this._t("eco") : this._t("eco") + " " + tsFormatTemp(eco) + "°";
   }
 
   _statusInfo(plan) {
@@ -856,20 +1144,20 @@ class ThermoScheduleCard extends HTMLElement {
     const comfort = this._tempMeta(this._config.comfort_entity).value;
     const eco = this._tempMeta(this._config.eco_entity).value;
     if (st.state !== "on" && st.state !== "off") {
-      return { html: "Status: " + tsEscape(st.state), eco: false };
+      return { html: tsEscape(this._t("status", { state: st.state })), eco: false };
     }
     const isComfort = st.state === "on";
     const temp = isComfort ? comfort : eco;
-    const label = isComfort ? "Komfort" : "Eco";
+    const label = isComfort ? this._t("comfort") : this._t("eco");
     const tempText = temp === null ? "" : " (" + tsFormatTemp(temp) + " °C)";
-    let html = "<strong>Jetzt: " + label + tempText + "</strong>";
+    let html = "<strong>" + tsEscape(this._t("now", { mode: label })) + tempText + "</strong>";
     const next = st.attributes?.next_event;
     if (next) {
       const d = new Date(next);
       if (!isNaN(d.getTime())) {
         const hh = String(d.getHours()).padStart(2, "0");
         const mm = String(d.getMinutes()).padStart(2, "0");
-        html += " · nächste Änderung " + hh + ":" + mm;
+        html += tsEscape(this._t("nextChange", { time: hh + ":" + mm }));
       }
     }
     return { html, eco: !isComfort };
@@ -903,11 +1191,8 @@ class ThermoScheduleCard extends HTMLElement {
 
   _markDirty(plan) {
     if (!plan) return;
-    if (this._undoCopy && this._plans[this._undoCopy.targetIndex] === plan) {
-      this._undoCopy = null;
-    }
     plan.dirty = true;
-    plan.status = "Speichert …";
+    plan.status = this._t("saving");
     plan.statusError = false;
     this._setStatusText(plan);
     clearTimeout(plan.saveTimer);
@@ -931,7 +1216,7 @@ class ThermoScheduleCard extends HTMLElement {
     }
     if (!plan.item || !this._hass) return;
     plan.saving = true;
-    plan.status = "Speichert …";
+    plan.status = this._t("saving");
     plan.statusError = false;
     this._setStatusText(plan);
     const payload = {
@@ -945,11 +1230,11 @@ class ThermoScheduleCard extends HTMLElement {
       const updated = await this._hass.callWS(payload);
       if (updated) plan.item = updated;
       plan.dirty = false;
-      plan.status = "Gespeichert ✓";
+      plan.status = this._t("saved");
       plan.statusError = false;
     } catch (err) {
       plan.dirty = false;
-      plan.status = "Fehler: " + (err?.message || err);
+      plan.status = this._t("errorPrefix", { err: err?.message || err });
       plan.statusError = true;
     }
     plan.saving = false;
@@ -961,7 +1246,7 @@ class ThermoScheduleCard extends HTMLElement {
   }
 
   _dayLabel(dayKey) {
-    const d = TS_DAYS.find(([k]) => k === dayKey);
+    const d = this._days().find(([k]) => k === dayKey);
     return d ? d[2] : dayKey;
   }
 
@@ -1029,7 +1314,7 @@ class ThermoScheduleCard extends HTMLElement {
     const newTime = d.hour + ":" + d.minute;
     if (d.kind === "newrow") {
       if (this._rowTimes(plan).includes(newTime)) {
-        d.error = "Zeile " + newTime + " existiert bereits.";
+        d.error = this._t("rowExists", { time: newTime });
         this._render();
         return;
       }
@@ -1047,7 +1332,7 @@ class ThermoScheduleCard extends HTMLElement {
     for (const [key] of TS_DAYS) {
       const list = plan.entries[key] || [];
       if (list.some((e) => e.time === oldTime) && list.some((e) => e.time === newTime)) {
-        d.error = this._dayLabel(key) + " hat um " + newTime + " bereits einen Eintrag.";
+        d.error = this._t("dayHasEntry", { day: this._dayLabel(key), time: newTime });
         this._render();
         return;
       }
@@ -1093,7 +1378,7 @@ class ThermoScheduleCard extends HTMLElement {
     this._hass.callService("input_number", "set_value", { entity_id: entityId, value: v });
     const plan = this._currentPlan();
     if (plan) {
-      plan.status = "Gespeichert ✓";
+      plan.status = this._t("saved");
       plan.statusError = false;
       this._setStatusText(plan);
     }
@@ -1118,126 +1403,11 @@ class ThermoScheduleCard extends HTMLElement {
     this._setTemp(entityId, meta, meta.value + delta * meta.step);
   }
 
-  _openCopyDialog() {
-    if (this._plans.length < 2) return;
-    const source = this._selectedPlanIndex;
-    let target = 0;
-    for (let i = 0; i < this._plans.length; i++) {
-      if (i !== source) {
-        target = i;
-        break;
-      }
-    }
-    this._copyDialog = { source, target, error: "", busy: false };
-    this._render();
-  }
-
-  _closeCopyDialog() {
-    this._copyDialog = null;
-    this._render();
-  }
-
-  _updateCopyDialog(patch) {
-    if (!this._copyDialog) return;
-    Object.assign(this._copyDialog, patch);
-    this._copyDialog.error = "";
-    this._render();
-  }
-
-  async _performCopy() {
-    const d = this._copyDialog;
-    if (!d || d.busy) return;
-    if (d.source === d.target) {
-      d.error = "Quelle und Ziel müssen unterschiedlich sein.";
-      this._render();
-      return;
-    }
-    const src = this._plans[d.source];
-    const tgt = this._plans[d.target];
-    if (!src?.item || !tgt?.item) {
-      d.error = "Ein beteiligter Zeitplan-Helfer ist nicht verfügbar.";
-      this._render();
-      return;
-    }
-    clearTimeout(tgt.saveTimer);
-    const ranges = tsEntriesToSchedule(src.entries);
-    const prevRanges = tsRangesFromItem(tgt.item);
-    const prevEntries = tsCloneEntries(tgt.entries);
-    d.busy = true;
-    d.error = "";
-    this._render();
-    const payload = {
-      type: "schedule/update",
-      schedule_id: tgt.item.id,
-      name: tgt.item.name,
-      ...ranges,
-    };
-    if (tgt.item.icon) payload.icon = tgt.item.icon;
-    try {
-      const updated = await this._hass.callWS(payload);
-      if (updated) tgt.item = updated;
-      else Object.assign(tgt.item, ranges);
-      tgt.entries = tsScheduleItemToEntries(tgt.item);
-      tgt.extraTimes = new Set();
-      tgt.dirty = false;
-      tgt.saving = false;
-      tgt.queued = false;
-      tgt.status = "Kopiert von „" + src.name + "“ ✓";
-      tgt.statusError = false;
-      this._undoCopy = {
-        targetIndex: d.target,
-        ranges: prevRanges,
-        entries: prevEntries,
-      };
-      this._copyDialog = null;
-    } catch (err) {
-      d.busy = false;
-      d.error = "Kopieren fehlgeschlagen: " + (err?.message || err);
-    }
-    this._render();
-  }
-
-  async _undoCopyNow() {
-    const u = this._undoCopy;
-    if (!u) return;
-    const tgt = this._plans[u.targetIndex];
-    if (!tgt?.item) {
-      this._undoCopy = null;
-      this._render();
-      return;
-    }
-    const payload = {
-      type: "schedule/update",
-      schedule_id: tgt.item.id,
-      name: tgt.item.name,
-      ...u.ranges,
-    };
-    if (tgt.item.icon) payload.icon = tgt.item.icon;
-    try {
-      const updated = await this._hass.callWS(payload);
-      if (updated) tgt.item = updated;
-      else Object.assign(tgt.item, u.ranges);
-      tgt.entries = tsCloneEntries(u.entries);
-      tgt.extraTimes = new Set();
-      tgt.dirty = false;
-      tgt.saving = false;
-      tgt.queued = false;
-      tgt.status = "Rückgängig gemacht ✓";
-      tgt.statusError = false;
-    } catch (err) {
-      tgt.status = "Rückgängig fehlgeschlagen: " + (err?.message || err);
-      tgt.statusError = true;
-    }
-    this._undoCopy = null;
-    this._render();
-  }
-
   _selectPlan(index) {
     if (index < 0 || index >= this._plans.length) return;
     this._selectedPlanIndex = index;
     this._autoSelectDone = true;
     this._dialog = null;
-    this._copyDialog = null;
     this._render();
   }
 
@@ -1263,52 +1433,21 @@ class ThermoScheduleCard extends HTMLElement {
         '<button type="button" data-dialog-minute="' + mm + '"' +
         (mm === d.minute ? ' class="selected"' : "") + ">" + mm + "</button>";
     }
-    const title = d.kind === "newrow" ? "Neue Zeile" : "Uhrzeit ändern";
-    const foot = d.error || ("Auswahl: " + d.hour + ":" + d.minute);
+    const title = d.kind === "newrow" ? this._t("newRow") : this._t("changeTime");
+    const foot = d.error || this._t("selection", { time: d.hour + ":" + d.minute });
     return (
       '<div class="ts-picker-backdrop" data-dialog-close>' +
       '<div class="ts-picker" role="dialog" aria-modal="true" aria-label="' + tsEscape(title) + '">' +
       '<div class="ts-picker-head"><span class="ts-picker-title">' + tsEscape(title) + "</span>" +
-      '<button type="button" class="ts-picker-close" data-dialog-close aria-label="Schließen">✕</button></div>' +
+      '<button type="button" class="ts-picker-close" data-dialog-close aria-label="' + tsEscape(this._t("close")) + '">✕</button></div>' +
       '<div class="ts-picker-cols">' +
-      '<div><div class="ts-picker-label">Stunde</div><div class="ts-picker-grid hours">' + hoursHtml + "</div></div>" +
-      '<div><div class="ts-picker-label">Minute</div><div class="ts-picker-grid minutes">' + minutesHtml + "</div></div>" +
+      '<div><div class="ts-picker-label">' + tsEscape(this._t("hour")) + '</div><div class="ts-picker-grid hours">' + hoursHtml + "</div></div>" +
+      '<div><div class="ts-picker-label">' + tsEscape(this._t("minute")) + '</div><div class="ts-picker-grid minutes">' + minutesHtml + "</div></div>" +
       "</div>" +
       '<div class="ts-picker-foot"><span class="' + (d.error ? "ts-picker-error" : "") + '">' + tsEscape(foot) + "</span></div>" +
       '<div class="ts-dialog-actions">' +
-      '<button type="button" class="ts-dialog-btn" data-dialog-close>Abbrechen</button>' +
-      '<button type="button" class="ts-dialog-btn primary" data-dialog-save>Speichern</button>' +
-      "</div></div></div>"
-    );
-  }
-
-  _renderCopyDialog() {
-    const d = this._copyDialog;
-    if (!d) return "";
-    const options = (selected) =>
-      this._plans
-        .map(
-          (p, i) =>
-            '<option value="' + i + '"' + (i === selected ? " selected" : "") + ">" + tsEscape(p.name) + "</option>"
-        )
-        .join("");
-    const src = this._plans[d.source];
-    const tgt = this._plans[d.target];
-    const foot =
-      d.error ||
-      "„" + (tgt ? tgt.name : "") + "“ wird mit dem Inhalt von „" + (src ? src.name : "") + "“ überschrieben.";
-    return (
-      '<div class="ts-picker-backdrop" data-copy-close>' +
-      '<div class="ts-picker ts-copy-dialog" role="dialog" aria-modal="true" aria-label="Plan kopieren">' +
-      '<div class="ts-picker-head"><span class="ts-picker-title">Plan kopieren</span>' +
-      '<button type="button" class="ts-picker-close" data-copy-close aria-label="Schließen">✕</button></div>' +
-      '<label class="ts-copy-row">Von Plan<select class="ts-copy-select" data-copy-source>' + options(d.source) + "</select></label>" +
-      '<label class="ts-copy-row">Nach Plan<select class="ts-copy-select" data-copy-target>' + options(d.target) + "</select></label>" +
-      '<div class="ts-copy-warning ' + (d.error ? "ts-picker-error" : "") + '">' + tsEscape(foot) + "</div>" +
-      '<div class="ts-dialog-actions">' +
-      '<button type="button" class="ts-dialog-btn" data-copy-close>Abbrechen</button>' +
-      '<button type="button" class="ts-dialog-btn primary" data-copy-confirm' +
-      (d.busy || d.source === d.target ? " disabled" : "") + ">" + (d.busy ? "Kopiere …" : "Kopieren") + "</button>" +
+      '<button type="button" class="ts-dialog-btn" data-dialog-close>' + tsEscape(this._t("cancel")) + "</button>" +
+      '<button type="button" class="ts-dialog-btn primary" data-dialog-save>' + tsEscape(this._t("save")) + "</button>" +
       "</div></div></div>"
     );
   }
@@ -1330,8 +1469,8 @@ class ThermoScheduleCard extends HTMLElement {
       this._config.show_title !== undefined
         ? this._config.show_title !== false
         : this._config.hide_title !== true;
-    const hideTitle = !showTitle || !this._config.title;
-    const titleHtml = hideTitle ? "" : '<h2 class="ts-title">' + tsEscape(this._config.title) + "</h2>";
+    const hideTitle = !showTitle;
+    const titleHtml = hideTitle ? "" : '<h2 class="ts-title">' + tsEscape(this._config.title || this._t("defaultTitle")) + "</h2>";
 
     if (this._error) {
       content.innerHTML =
@@ -1358,7 +1497,7 @@ class ThermoScheduleCard extends HTMLElement {
               '<button type="button" class="ts-plan-tab' + (selected ? " selected" : "") +
               (active ? " active" : "") + '" data-action="select-plan" data-plan-index="' + i +
               '" aria-pressed="' + selected + '">' + tsEscape(p.name) +
-              (active ? '<span class="ts-plan-badge">Aktiv</span>' : "") + "</button>"
+              (active ? '<span class="ts-plan-badge">' + tsEscape(this._t("active")) + "</span>" : "") + "</button>"
             );
           })
           .join("") +
@@ -1369,33 +1508,33 @@ class ThermoScheduleCard extends HTMLElement {
     const renderChip = (cls, label, entityId, meta) => {
       if (!entityId || meta.value === null) return "";
       return (
-        '<span class="temp-chip ' + cls + '" title="' + label + 'temperatur (Helfer)">' +
-        '<span class="dot"></span>' + label +
+        '<span class="temp-chip ' + cls + '" title="' + tsEscape(this._t("tempHelperTitle", { label })) + '">' +
+        '<span class="dot"></span>' + tsEscape(label) +
         '<button class="temp-step-btn" data-temp-step="-1" data-temp="' + cls +
-        '" aria-label="' + label + 'temperatur verringern">−</button>' +
+        '" aria-label="' + tsEscape(this._t("tempDecrease", { label })) + '">−</button>' +
         '<input class="temp-input" type="number" inputmode="decimal" step="' + meta.step + '" min="' + meta.min +
         '" max="' + meta.max + '" value="' + String(meta.value) + '" data-temp="' + cls +
-        '" aria-label="' + label + 'temperatur">' +
+        '" aria-label="' + tsEscape(this._t("tempInputAria", { label })) + '">' +
         '<span class="temp-unit">' + tsEscape(meta.unit) + "</span>" +
         '<button class="temp-step-btn" data-temp-step="1" data-temp="' + cls +
-        '" aria-label="' + label + 'temperatur erhöhen">+</button></span>'
+        '" aria-label="' + tsEscape(this._t("tempIncrease", { label })) + '">+</button></span>'
       );
     };
-    tempChips += renderChip("komfort", "Komfort", this._config.comfort_entity, comfortMeta);
-    tempChips += renderChip("eco", "Eco", this._config.eco_entity, ecoMeta);
+    tempChips += renderChip("komfort", this._t("comfort"), this._config.comfort_entity, comfortMeta);
+    tempChips += renderChip("eco", this._t("eco"), this._config.eco_entity, ecoMeta);
 
     let tableHtml;
     if (!plan) {
-      tableHtml = '<div class="ts-message error">Kein Plan konfiguriert.</div>';
+      tableHtml = '<div class="ts-message error">' + tsEscape(this._t("noPlan")) + "</div>";
     } else if (plan.error) {
       tableHtml = '<div class="ts-message error">' + tsEscape(plan.error) + "</div>";
     } else if (!this._loaded && !rows.length) {
-      tableHtml = '<div class="ts-message">Lade Zeitplan …</div>';
+      tableHtml = '<div class="ts-message">' + tsEscape(this._t("loadingSchedule")) + "</div>";
     } else if (!rows.length) {
-      tableHtml = '<div class="ts-message">Noch keine Heizzeiten – mit „+ Zeile“ beginnen.</div>';
+      tableHtml = '<div class="ts-message">' + tsEscape(this._t("emptySchedule")) + "</div>";
     } else {
-      let head = '<tr><th class="time-col">Zeit</th>';
-      for (const [, short] of TS_DAYS) head += "<th>" + short + "</th>";
+      let head = '<tr><th class="time-col">' + tsEscape(this._t("time")) + "</th>";
+      for (const [, short] of this._days()) head += "<th>" + tsEscape(short) + "</th>";
       head += "</tr>";
       let body = "";
       rows.forEach((time) => {
@@ -1403,29 +1542,29 @@ class ThermoScheduleCard extends HTMLElement {
         body +=
           '<td><div class="ts-time-cell">' +
           '<button class="time-input time-btn" type="button" data-action="row-time" data-time="' + tsEscape(time) +
-          '" title="Uhrzeit ändern" aria-label="Uhrzeit ' + tsEscape(time) + ' ändern">' +
+          '" title="' + tsEscape(this._t("changeTime")) + '" aria-label="' + tsEscape(this._t("changeTimeAria", { time })) + '">' +
           "<span>" + tsEscape(time) + "</span>" +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-.75 3v5.31l3.47 2.06.77-1.29-2.74-1.62V7h-1.5z"/></svg>' +
           "</button>" +
           '<button class="row-delete" data-action="delete" data-time="' + tsEscape(time) +
-          '" title="Zeile löschen (alle Einträge um ' + tsEscape(time) + ')" aria-label="Zeile ' + tsEscape(time) + ' löschen">✕</button>' +
+          '" title="' + tsEscape(this._t("deleteRowTitle", { time })) + '" aria-label="' + tsEscape(this._t("deleteRowAria", { time })) + '">✕</button>' +
           "</div></td>";
-        for (const [key, , long] of TS_DAYS) {
+        for (const [key, , long] of this._days()) {
           const entry = this._entryFor(plan, key, time);
           if (entry) {
             const label = this._cellLabel(entry.mode);
-            const nextHint = entry.mode === "K" ? "Eco" : "+";
+            const nextHint = entry.mode === "K" ? this._t("eco") : "+";
             body +=
               "<td><button class=\"mode-btn " + (entry.mode === "K" ? "cell-komfort" : "cell-eco") +
               '" data-action="cycle" data-day="' + key + '" data-time="' + tsEscape(time) +
-              '" title="' + tsEscape(long + " " + time + " – klicken: " + nextHint) + '" aria-label="' +
-              tsEscape(long + " " + time + ": " + label + ", klicken für " + nextHint) + '">' +
+              '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: nextHint })) + '" aria-label="' +
+              tsEscape(this._t("cellAria", { day: long, time, label, next: nextHint })) + '">' +
               tsEscape(label) + "</button></td>";
           } else {
             body +=
               '<td><button class="cell-add" data-action="cycle" data-day="' + key +
-              '" data-time="' + tsEscape(time) + '" title="' + tsEscape(long + " " + time + " – klicken: Komfort") +
-              '" aria-label="' + tsEscape(long + " " + time + ": +, klicken für Komfort") +
+              '" data-time="' + tsEscape(time) + '" title="' + tsEscape(this._t("cellTitle", { day: long, time, next: this._t("comfort") })) +
+              '" aria-label="' + tsEscape(this._t("cellAria", { day: long, time, label: "+", next: this._t("comfort") })) +
               '">+</button></td>';
           }
         }
@@ -1445,7 +1584,7 @@ class ThermoScheduleCard extends HTMLElement {
       '<div class="ts-footer-left">' +
       (hideAddRow
         ? ""
-        : '<button class="add-row-btn" data-action="add"' + (plan && plan.item ? "" : " disabled") + ">+ Zeile</button>") +
+        : '<button class="add-row-btn" data-action="add"' + (plan && plan.item ? "" : " disabled") + ">" + tsEscape(this._t("addRow")) + "</button>") +
       "</div>" +
       '<div class="ts-footer-right">' +
       '<span class="save-status' + (plan && plan.statusError ? " error" : "") + '">' +
@@ -1491,26 +1630,6 @@ class ThermoScheduleCard extends HTMLElement {
     });
     root.querySelectorAll('[data-action="add"]').forEach((btn) => {
       btn.addEventListener("click", () => this._openNewRowDialog());
-    });
-    root.querySelectorAll('[data-action="copy-open"]').forEach((btn) => {
-      btn.addEventListener("click", () => this._openCopyDialog());
-    });
-    root.querySelectorAll('[data-action="undo-copy"]').forEach((btn) => {
-      btn.addEventListener("click", () => this._undoCopyNow());
-    });
-    root.querySelectorAll("[data-copy-source]").forEach((sel) => {
-      sel.addEventListener("change", () => this._updateCopyDialog({ source: Number(sel.value) }));
-    });
-    root.querySelectorAll("[data-copy-target]").forEach((sel) => {
-      sel.addEventListener("change", () => this._updateCopyDialog({ target: Number(sel.value) }));
-    });
-    root.querySelectorAll("[data-copy-confirm]").forEach((btn) => {
-      btn.addEventListener("click", () => this._performCopy());
-    });
-    root.querySelectorAll("[data-copy-close]").forEach((el) => {
-      el.addEventListener("click", (ev) => {
-        if (ev.target === el) this._closeCopyDialog();
-      });
     });
     root.querySelectorAll("[data-dialog-hour]").forEach((btn) => {
       btn.addEventListener("click", () => this._updateDialog({ hour: btn.dataset.dialogHour }));
@@ -1577,14 +1696,15 @@ class ThermoScheduleCardEditor extends HTMLElement {
     }
     this._form.hass = this._hass;
     this._form.data = this._config;
+    const t = (key) => tsTranslate(this._hass, key);
     this._form.schema = [
-      { name: "title", label: "Titel", selector: { text: {} } },
-      { name: "show_title", label: "Titel anzeigen", selector: { boolean: {} } },
-      { name: "show_add_row", label: "Zeile hinzufügen anzeigen", selector: { boolean: {} } },
-      { name: "comfort_entity", label: "Komforttemperatur (input_number)", selector: { entity: { domain: "input_number" } } },
-      { name: "eco_entity", label: "Ecotemperatur (input_number)", selector: { entity: { domain: "input_number" } } },
-      { name: "entity", label: "Einzelner Zeitplan-Helfer (schedule, Fallback ohne Pläne)", selector: { entity: { domain: "schedule" } } },
-      { name: "plans", label: "Pläne (YAML-Liste mit name, entity, optional visibility)", selector: { object: {} } },
+      { name: "title", label: t("editorTitle"), selector: { text: {} } },
+      { name: "show_title", label: t("editorShowTitle"), selector: { boolean: {} } },
+      { name: "show_add_row", label: t("editorShowAddRow"), selector: { boolean: {} } },
+      { name: "comfort_entity", label: t("editorComfortEntity"), selector: { entity: { domain: "input_number" } } },
+      { name: "eco_entity", label: t("editorEcoEntity"), selector: { entity: { domain: "input_number" } } },
+      { name: "entity", label: t("editorEntity"), selector: { entity: { domain: "schedule" } } },
+      { name: "plans", label: t("editorPlans"), selector: { object: {} } },
     ];
   }
 }
@@ -1596,6 +1716,6 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "thermo-schedule-card",
   name: "ThermoSchedule Card",
-  description: "Wochenplan für Heizzeiten (Eco/Komfort pro Tag und Uhrzeit) auf Basis eines schedule-Helfers.",
+  description: "Weekly heating schedule table (Comfort/Eco per day and time) based on native schedule helpers.",
   preview: true,
 });
