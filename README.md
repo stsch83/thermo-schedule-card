@@ -6,6 +6,14 @@ Spalten, Uhrzeiten als Zeilen und pro Zelle **Komfort**, **Eco** oder **+**
 `schedule`-Helfern und unterstützt mehrere Pläne pro Karte mit
 HA-Sichtbarkeitsbedingungen.
 
+## Screenshots
+
+| Dark | Light |
+|---|---|
+| ![ThermoSchedule Card dark](docs/screenshots/dark.png) | ![ThermoSchedule Card light](docs/screenshots/light.png) |
+
+![Uhrzeit-Picker](docs/screenshots/time-picker.png)
+
 ## Funktionen
 
 - Tabelle mit Mo–So als Spalten und beliebigen Uhrzeiten als Zeilen
