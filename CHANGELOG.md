@@ -1,3 +1,9 @@
+## [1.1.11](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.10...v1.1.11) (2026-12-17)
+
+### Chores
+
+* **deps-dev:** bump conventional-changelog-conventionalcommits ([98eddb6](https://github.com/stsch83/thermo-schedule-card/commit/98eddb6487ed39777dbde6e1e24d7ef21fa8b716))
+
 ## [1.1.10](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.9...v1.1.10) (2026-12-17)
 
 ### Chores
