@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.11...v1.2.0) (2026-12-17)
+
+### Features
+
+* highlight current day, time row and active cell ([ed33e93](https://github.com/stsch83/thermo-schedule-card/commit/ed33e93f55697dfc116149cccd1ff0ef1d8cbff1))
+
 ## [1.1.11](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.10...v1.1.11) (2026-12-17)
 
 ### Chores
