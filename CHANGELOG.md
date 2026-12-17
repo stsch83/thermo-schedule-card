@@ -1,3 +1,9 @@
+## [1.1.8](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.7...v1.1.8) (2026-12-17)
+
+### Chores
+
+* target dependabot pull requests at develop ([0a932f7](https://github.com/stsch83/thermo-schedule-card/commit/0a932f74627c1ff5e10804a64930adf85f714bba))
+
 ## [1.1.7](https://github.com/stsch83/thermo-schedule-card/compare/v1.1.6...v1.1.7) (2026-12-17)
 
 ### Chores
