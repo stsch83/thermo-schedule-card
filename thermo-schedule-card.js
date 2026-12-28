@@ -994,6 +994,7 @@ class ThermoScheduleCard extends HTMLElement {
       saving: false,
       queued: false,
       saveTimer: null,
+      saveRetries: 0,
       status: "",
       statusError: false,
     }));
@@ -1635,6 +1636,7 @@ class ThermoScheduleCard extends HTMLElement {
   _markDirty(plan) {
     if (!plan) return;
     plan.dirty = true;
+    plan.saveRetries = 0;
     plan.status = this._t("saving");
     plan.statusError = false;
     this._setStatusText(plan);
@@ -1658,6 +1660,8 @@ class ThermoScheduleCard extends HTMLElement {
       return;
     }
     if (!plan.item || !this._hass) return;
+    clearTimeout(plan.saveTimer);
+    plan.saveTimer = null;
     plan.saving = true;
     plan.status = this._t("saving");
     plan.statusError = false;
@@ -1673,12 +1677,19 @@ class ThermoScheduleCard extends HTMLElement {
       const updated = await this._hass.callWS(payload);
       if (updated) plan.item = updated;
       plan.dirty = false;
+      plan.saveRetries = 0;
       plan.status = this._t("saved");
       plan.statusError = false;
     } catch (err) {
-      plan.dirty = false;
+      plan.dirty = true;
+      plan.saveRetries = (plan.saveRetries || 0) + 1;
       plan.status = this._t("errorPrefix", { err: err?.message || err });
       plan.statusError = true;
+      const delay = Math.min(60000, 2000 * Math.pow(2, Math.min(plan.saveRetries - 1, 5)));
+      clearTimeout(plan.saveTimer);
+      plan.saveTimer = setTimeout(() => {
+        if (plan.dirty && !plan.saving) this._saveNow(plan);
+      }, delay);
     }
     plan.saving = false;
     if (plan === this._currentPlan()) this._render();

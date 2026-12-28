@@ -4,10 +4,12 @@ import vm from "node:vm";
 
 const src = fs.readFileSync(new URL("../thermo-schedule-card.js", import.meta.url), "utf8");
 const sandbox = {
-  HTMLElement: class {},
+  HTMLElement: class { attachShadow() { return { querySelector() { return null; } }; } },
   document: { createElement() { return {}; } },
   window: { customCards: [] },
-  customElements: { define() {} },
+  customElements: { define(name, cls) { if (name === "thermo-schedule-card") sandbox.__cardClass = cls; } },
+  setTimeout,
+  clearTimeout,
   console,
 };
 sandbox.window = sandbox;
@@ -16,7 +18,8 @@ vm.runInContext(
   src + "\nthis.__api = { tsScheduleItemToEntries, tsEntriesToSchedule, tsNormalizeDayEntries, tsEmptyEntries };",
   sandbox
 );
-const { tsScheduleItemToEntries, tsEntriesToSchedule, tsNormalizeDayEntries } = sandbox.__api;
+const { tsScheduleItemToEntries, tsEntriesToSchedule, tsNormalizeDayEntries, tsEmptyEntries } = sandbox.__api;
+const card = new sandbox.__cardClass();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -105,5 +108,82 @@ assert.deepEqual(
     { time: "17:00", mode: "E" },
   ]
 );
+
+// Active highlight cell follows the weekly timeline across midnight
+const activeEntries = Object.fromEntries(
+  days.map((d) => [
+    d,
+    d === "saturday" || d === "sunday"
+      ? [{ time: "17:00", mode: "K" }, { time: "22:00", mode: "E" }]
+      : [
+          { time: "06:00", mode: "K" },
+          { time: "10:00", mode: "E" },
+          { time: "17:00", mode: "K" },
+          { time: "22:00", mode: "E" },
+        ],
+  ])
+);
+const activePlan = { entries: activeEntries };
+assert.deepEqual(
+  plain(card._activeScheduleCell(activePlan, new Date(2026, 11, 18, 0, 5))),
+  { dayKey: "thursday", time: "22:00" }
+);
+assert.deepEqual(
+  plain(card._activeScheduleCell(activePlan, new Date(2026, 11, 18, 6, 0))),
+  { dayKey: "friday", time: "06:00" }
+);
+assert.deepEqual(
+  plain(card._activeScheduleCell(activePlan, new Date(2026, 11, 19, 6, 30))),
+  { dayKey: "friday", time: "22:00" }
+);
+assert.deepEqual(
+  plain(card._activeScheduleCell(activePlan, new Date(2026, 11, 19, 17, 0))),
+  { dayKey: "saturday", time: "17:00" }
+);
+assert.deepEqual(
+  plain(card._activeScheduleCell(activePlan, new Date(2026, 11, 21, 0, 2))),
+  { dayKey: "sunday", time: "22:00" }
+);
+assert.deepEqual(
+  plain(card._activeScheduleCell({ entries: tsEmptyEntries() }, new Date(2026, 11, 18, 12, 0))),
+  { dayKey: null, time: null }
+);
+
+// Failed saves keep the plan dirty and schedule a retry
+const savePlan = {
+  item: { id: "test", name: "Test" },
+  entries: tsEmptyEntries(),
+  dirty: true,
+  saving: false,
+  queued: false,
+  saveTimer: null,
+  saveRetries: 0,
+  status: "",
+  statusError: false,
+};
+card._config = {};
+card._plans = [savePlan];
+card._selectedPlanIndex = 0;
+card._render = () => {};
+card._hass = {
+  language: "en",
+  states: {},
+  callWS: async () => {
+    throw new Error("boom");
+  },
+};
+await card._saveNow(savePlan);
+assert.equal(savePlan.dirty, true);
+assert.equal(savePlan.statusError, true);
+assert.equal(savePlan.saveRetries, 1);
+assert.ok(savePlan.saveTimer, "retry timer should be scheduled");
+clearTimeout(savePlan.saveTimer);
+savePlan.saveTimer = null;
+card._hass.callWS = async () => ({ id: "test", name: "Test" });
+await card._saveNow(savePlan);
+assert.equal(savePlan.dirty, false);
+assert.equal(savePlan.statusError, false);
+assert.equal(savePlan.saveRetries, 0);
+assert.equal(savePlan.saveTimer, null);
 
 console.log("unit tests passed");
