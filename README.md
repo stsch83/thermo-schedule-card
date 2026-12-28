@@ -44,6 +44,18 @@ HA-Sichtbarkeitsbedingungen.
 
 ## Installation
 
+### Über HACS (empfohlen)
+
+1. **HACS** in Home Assistant öffnen.
+2. Sobald die Karte im HACS-Default-Store freigeschaltet ist, unter
+   **Frontend** nach **ThermoSchedule Card** suchen und installieren.
+   Vorher (oder alternativ) das Repository als **Custom Repository** mit der
+   Kategorie **Dashboard** hinzufügen:
+   `https://github.com/stsch83/thermo-schedule-card`
+3. Nach der Installation das Dashboard neu laden und die Karte hinzufügen.
+
+### Manuell
+
 1. `thermo-schedule-card.js` nach `/config/www/thermo-schedule-card.js`
    kopieren.
 2. Unter **Einstellungen → Dashboards → Ressourcen** hinzufügen:
@@ -107,7 +119,7 @@ Im visuellen Editor sind die Optionen in aufklappbare Gruppen gegliedert:
 | Option | Standard | Beschreibung |
 |---|---|---|
 | `type` | – | `custom:thermo-schedule-card` |
-| `title` | `Heizzeiten` | Kartentitel |
+| `title` | sprachabhängig (DE: `Heizzeiten`) | Kartentitel |
 | `cell_label` | `mode_temp` | Inhalt der Zellen: `mode_temp` = Komfort/Eco + Temperatur (z. B. „Komfort 21 °C“), `temp` = nur Temperatur (z. B. „21 °C“), `mode` = nur Komfort/Eco |
 | `time_alignment` | `center` | Position der Uhrzeit in der Zeitspalte im Read-only-Modus: `left`, `center` oder `right` (im Setup-Modus ohne Auswirkung) |
 | `show_title` | `true` | `false` blendet den Titel aus (oder `title: ""`) |
@@ -116,12 +128,13 @@ Im visuellen Editor sind die Optionen in aufklappbare Gruppen gegliedert:
 | `show_next_change` | `true` | `false` blendet „nächste Änderung …“ in der Statuszeile aus |
 | `status_alignment` | `left` | Ausrichtung der Statuszeile unterhalb des Titels: `left` (linksbündig) oder `right` (rechtsbündig); unabhängig vom Titel |
 | `highlight_current_day` | `true` | Zeichnet einen Rahmen um die komplette Spalte des heutigen Tages (3 px Abstand zu den Zellen, per `--ts-highlight-offset` anpassbar) |
-| `highlight_current_time` | `true` | Zeichnet einen Rahmen um die komplette Zeile des zuletzt vergangenen Zeitpunkts |
-| `highlight_current_cell` | `true` | Zeichnet einen Rahmen um die aktive Zelle (heute + aktuelle Zeit); für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
+| `highlight_current_time` | `true` | Zeichnet einen Rahmen um die Zeile des zuletzt vergangenen tatsächlichen Eintrags (bleibt nach Mitternacht ggf. beim Vortag, bis der nächste gefüllte Eintrag folgt) |
+| `highlight_current_cell` | `true` | Zeichnet einen Rahmen um die aktive Zelle (letzter tatsächlicher Eintrag der Wochenzeitlinie); für „nur aktive Zelle“ die beiden anderen Optionen auf `false` setzen |
 | `highlight_inactive_cells` | `true` | Schwächt nicht aktive Zellen ab: Zellen der aktiven Spalte/Zeile dezent getönt, alle übrigen Zellen außerhalb (Klasse `.ts-muted-cell`) ebenfalls mit reduzierter Deckkraft; `false` = nur Rahmen und aktive Zelle |
 | `comfort_entity` | – | `input_number`-Helfer für Komforttemperatur |
 | `eco_entity` | – | `input_number`-Helfer für Ecotemperatur |
 | `entity` | – | Einzelner `schedule`-Helfer (Alternative zu `plans`) |
+| `plan_name` | `Standard` | Name des Plans, wenn `entity` (Einzelplan) statt `plans` verwendet wird |
 | `plans` | – | Liste aus `name`, `entity`, optional `visibility` |
 
 Die Hervorhebungen gelten nur für den aktiven Plan (per `visibility`
@@ -229,9 +242,19 @@ Wichtige Klassen:
 | Dialoge | `.ts-picker-backdrop`, `.ts-picker`, `.ts-picker-grid button`, `.ts-dialog-actions`, `.ts-dialog-btn` |
 | Fuß | `.ts-footer`, `.add-row-btn`, `.save-status` |
 
+## English Summary
+
+ThermoSchedule Card shows a weekly heating schedule as a table (Monday–Sunday
+columns, configurable time rows) and stores the plan in native Home Assistant
+`schedule` helpers. It includes a read-only view and a setup mode toggled via
+the gear icon, configurable status line, highlight frames for current day,
+time row and active cell, multiple plans with visibility conditions, and
+German/English/French/Italian/Spanish UI translations.
+
 ## Grenzen
 
-- Zeitplan-Wechsel sind minutengenau (`HH:MM`).
+- Die Anzeige ist minutengenau (`HH:MM`); der Uhrzeit-Picker rastet in
+  5-Minuten-Schritten, bereits vorhandene krumme Zeiten bleiben erhalten.
 - Blöcke über Mitternacht werden als getrennte Tagesblöcke gespeichert.
 - Nur gespeicherte `schedule`-Helfer werden unterstützt (keine YAML-Helfer).
 - Redundante Einträge werden beim Schreiben zusammengefasst und erscheinen

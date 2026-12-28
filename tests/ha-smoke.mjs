@@ -158,20 +158,6 @@ async function waitForSchedule(ws, scheduleId, predicate, timeoutMs = 15000) {
   throw new Error("Schedule did not reach expected state: " + JSON.stringify(last));
 }
 
-async function waitForCard(page, fn, arg, timeout = 30000) {
-  await page.waitForFunction(
-    ({ arg }) => {
-      const card = document.querySelector("thermo-schedule-card");
-      if (!card || !card.shadowRoot) return false;
-      const root = card.shadowRoot;
-      // function is evaluated in page context below via string
-      return window.__thermoCheck(root, arg);
-    },
-    { arg },
-    { timeout }
-  );
-}
-
 const main = async () => {
   console.log("Waiting for Home Assistant at", HA_URL);
   const token = await onboard();
